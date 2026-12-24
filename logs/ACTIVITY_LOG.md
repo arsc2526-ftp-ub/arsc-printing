@@ -1,4 +1,15 @@
-﻿### [2026-12-14 11:40 WIB] [Vero, Reno, Lumi / Offline-Queue Hardening & E2E Resilience]
+﻿### [2026-12-24 WIB] [Claude / Tarif baru, ukuran cetak asli, simulasi order anggota, dan tinjauan menyeluruh]
+- **Tujuan**: Memenuhi permintaan owner: tarif hitam putih Rp 300 dan warna Rp 500, perbaikan margin, simulasi order anggota selagi server sekretariat dicabut, serta tinjauan berbasis bukti.
+- **Perubahan**:
+  - Tarif di `src/lib/print-pricing.ts`, `src/lib/copy.ts`, `docs/COPY_MANIFEST.json`, dan Footer. Pesanan lama tetap memakai `amount_due` yang tersimpan.
+  - Pilihan "Ukuran cetak" di `/order` untuk 1 halaman per lembar. PDF A4 default ke ukuran asli. Worker mengirim `print-scaling=none` untuk skala 100.
+  - `/order` mengecek keanggotaan ke server, bukan hanya sesi login. `memberAuth` membedakan `NOT_MEMBER` (403) dari gangguan database (503). Pesan kesalahan API sekarang berbahasa Indonesia.
+  - Simulasi baru `supabase/tests/member-order-sim.test.ts` (PGlite, ikut `bun run test`).
+  - Draf SQL `docs/sql/202612240001_account_deletion_fk.sql` + preflight. Simulasi membuktikan akun dengan peran Printing tidak bisa dihapus tanpa SQL ini.
+  - Dokumen: `docs/REVIEW_2026-12-24.md` (baru), `AGENTS.md` (status cabang), `docs/AI_HANDOFF_COMPLETE_CONTEXT.md`, `docs/LOCAL_PRINTING_RUNBOOK.md`, `docs/DESIGN_DIRECTION.md`, `docs/YAGNI_AUDIT.md`, `worker/README.md`.
+- **Verifikasi**: typecheck, lint, check-copy, check-tokens, dan `next build` exit 0. `bun run test`: 40 lulus, 4 dilewati (integrasi yang butuh Supabase lokal), 0 gagal; worker 17/17. `/order` dilihat di Chrome 1280 px dan 375 px dengan PDF uji 01: "Ukuran asli" terpilih otomatis, estimasi Rp 600 untuk 2 halaman.
+- **Batas**: Owner menyetujui rilis ke produksi (push ke `main`). Belum ada cetak fisik dan belum ada SQL remote yang dijalankan; uji nyata menunggu mesin dan internet sekretariat menyala.
+### [2026-12-14 11:40 WIB] [Vero, Reno, Lumi / Offline-Queue Hardening & E2E Resilience]
 - **Status DB Produksi**: Owner mengonfirmasi kedua SQL (`202612140001_printing_audit_fixes_preflight.sql` & `202612140001_printing_audit_fixes.sql`) sudah dijalankan di Supabase `arsc` (`jyznguhencjwtzupxjjk`).
 - **Hardening Backend & Worker (Reno)**:
   - Menambahkan `src/lib/queue-summary.ts` serta ringkasan antrean jujur (`readyJobsCount`, `inProgressJobsCount`, `needsReconciliationCount`, `oldestReadyAt`, `lastActivityAt`) pada `/api/admin/workers` & `/api/queue` tanpa mengubah skema DB.

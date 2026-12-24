@@ -73,7 +73,9 @@ export class CupsPrinterAdapter {
     const args = ['-d', this.queue, '-t', `ARSC-${jobId}`, '-n', String(copies), '-o', media,
       '-o', colorOption, '-o', `number-up=${numberUp}`,
       '-o', `orientation-requested=${orientation === 'landscape' ? 4 : 3}`];
-    if (scale === 'fit') args.push('-o', 'fit-to-page');
+    // Without an explicit option CUPS falls back to print-scaling=auto, which may still resize the page.
+    // N-up always has to shrink pages, so original size only applies to 1-up.
+    args.push('-o', scale === '100' && numberUp === 1 ? 'print-scaling=none' : 'fit-to-page');
     args.push('--', filePath);
     return args;
   }

@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { COPY_UI } from '@/lib/copy';
+import { COPY_HOME, COPY_UI } from '@/lib/copy';
 
 export function Footer() {
   const pathname = usePathname();
@@ -27,7 +27,7 @@ export function Footer() {
 
         <div>
           <p className="text-labelLarge-emphasized text-[var(--md-sys-color-on-surface)]">Tarif &amp; Kontak</p>
-          <p className="text-bodySmall font-code mt-space1">Hitam putih Rp 500/lembar · Warna Rp 750/lembar</p>
+          <p className="text-bodySmall font-code mt-space1">{COPY_HOME.tariffBwLabel} {COPY_HOME.tariffBwValue} · {COPY_HOME.tariffColorLabel} {COPY_HOME.tariffColorValue}</p>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-space1 text-bodySmall">
             <a
               href={COPY_UI.contactWhatsapp}

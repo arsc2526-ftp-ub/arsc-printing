@@ -129,7 +129,7 @@ integration('Next API + real Node worker + real Supabase full synthetic flow',{t
   const form=new FormData();form.set('orderId',order.id);form.set('kind',kind);form.set('file',new Blob([fileBytes],{type:mime}),name)
   const response=await fetch(base+'/api/upload',{method:'POST',headers:{Origin:base,Cookie:cookie,'X-CSRF-Token':order.csrfToken},body:form})
   const result=await response.json();assert.equal(response.status,200,`upload ${kind}: ${JSON.stringify(result)}`)
-  if(kind==='document'){assert.equal(result.actualPages,physical?3:1);assert.equal(result.amountDue,physical?1500:1000)}
+  if(kind==='document'){assert.equal(result.actualPages,physical?3:1);assert.equal(result.amountDue,physical?900:600)}
  }
  const act=async(body:Record<string,unknown>)=>{
   const response=await fetch(base+`/api/admin/orders/${order.id}/action`,{method:'POST',headers:auth,body:JSON.stringify(body)})

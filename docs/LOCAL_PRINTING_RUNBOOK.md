@@ -165,3 +165,11 @@ Set-Clipboard ([Net.NetworkCredential]::new('', $secure).Password)
 ```
 
 Tempel di halaman admin lokal. Worker `arsc-printing-local` berjalan di t530-arsc dengan config privat. Sesi web dan dua tunnel SSH berjalan di workstation. Setelah reboot workstation, jalankan tunnel ke simulator t530 untuk port 18480 dan reverse tunnel ke t530-arsc untuk port 18480 serta 3100, lalu jalankan Next.js pada 127.0.0.1:3100 dengan konfigurasi lokal. Jangan menggunakan kredensial atau database Cloud untuk alur ini.
+
+## Simulate member orders without the print host
+
+`bun test supabase/tests/member-order-sim.test.ts` runs the production SQL in an in-memory Postgres (PGlite) behind the real API routes, the real worker, and the real CUPS adapter with a fake `lp`. It needs no Docker, network, login, or printer, and also runs as part of `bun run test`.
+
+## Original size and margins
+
+Orders with 1 page per sheet can use `scale_mode: 100`, which the worker sends as `print-scaling=none`. Orders with 2 or 4 pages per sheet always use `fit-to-page`. After syncing the worker, print `E:\OpenBot\tmp\e2e-print-tests\01-skripsi-margin-ub-2hal-bw.pdf` once and measure the 10 cm calibration line and the 4-4-3-3 cm margins with a ruler. The driver may still clip content inside the printer's unprintable edge; only paper can confirm this.

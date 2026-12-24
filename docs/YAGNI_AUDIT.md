@@ -25,7 +25,7 @@ Audit of every visible UI element across all pages, plus explicit YAGNI decision
 | TopAppBar (brand, nav links, theme toggle, admin icon) | Global navigation & theme | Navigate to `/`, `/order`, `/track`, `/queue`, `/admin`; toggle theme | Keep |
 | Hero H1 & subtitle | Value proposition | Understand service purpose immediately | Keep |
 | Hero primary CTA (`Buat pesanan`) | Start order | Navigate to `/order` | Keep |
-| Tariff card (B&W Rp 500, Color Rp 750) | Pricing transparency | Decide whether to print before starting | Keep |
+| Tariff card (B&W Rp 300, Color Rp 500) | Pricing transparency | Decide whether to print before starting | Keep |
 | Queue strip (`HomeQueueStrip`) | Live queue count | Gauge current wait/backlog | Keep |
 | Process steps (3 rows) | How it works | Understand upload → pay → pickup flow | Keep |
 | Service hours note | Expectations | Know orders are checked flexibly on next session | Keep |

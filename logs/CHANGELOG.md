@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed (2026-12-24)
+- Tariffs: black & white Rp 300 and colour Rp 500 per sheet. Existing orders keep their stored amount.
+- A4 PDFs with 1 page per sheet print at original size by default; "Sesuaikan ke kertas" remains available.
+- API errors return readable Indonesian messages.
+
+### Fixed (2026-12-24)
+- Signed-in accounts that are not Printing members are no longer shown as members on `/order`.
+- The worker now passes `print-scaling=none` for original size instead of relying on the CUPS default.
+
+### Added (2026-12-24)
+- In-memory simulation of member orders (`supabase/tests/member-order-sim.test.ts`).
+- SQL draft (not applied) that lets shared ARSC accounts with Printing history be deleted.
+- Review and next steps in `docs/REVIEW_2026-12-24.md`.
+
 ### Added (2026-12-14 — Full Audit & Remediation)
 - Full evidence-based audit report in `docs/FULL_AUDIT_2026-12-13.md`.
 - Additive manual SQL draft `docs/sql/202612140001_printing_audit_fixes.sql` & preflight `docs/sql/202612140001_printing_audit_fixes_preflight.sql` for `queued` state machine completeness and `REVOKE SELECT` hardening.

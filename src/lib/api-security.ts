@@ -83,9 +83,22 @@ export async function readJson(request:Request):Promise<Record<string,unknown>>{
   try{const value=JSON.parse(Buffer.from(bytes).toString('utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw 0;return value}catch{throw new JobError('INVALID_INPUT',400)}
 }
 export function json(value:unknown,status=200){return Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}
+// Shown to customers and operators as-is; callers must branch on `code`, never on this text.
+const errorMessages:Record<string,string>={
+  UNAUTHENTICATED:'Sesi login sudah berakhir. Masuk lagi untuk melanjutkan.',
+  NOT_MEMBER:'Akun ini belum terdaftar sebagai anggota di ARSC Printing. Hubungi admin untuk mendaftarkannya.',
+  FORBIDDEN:'Kamu tidak punya akses untuk tindakan ini.',
+  FILE_INVALID:'Berkas tidak dapat dibaca. Pastikan formatnya benar dan tidak terkunci kata sandi.',
+  PAYLOAD_TOO_LARGE:'Ukuran berkas terlalu besar. PDF maksimal 10 MB dan bukti bayar maksimal 5 MB.',
+  PAPER_SIZE_UNAVAILABLE:'Ukuran kertas ini sedang tidak tersedia.',
+  NO_WORKER:'Belum ada printer yang terdaftar, jadi pesanan belum bisa masuk antrean. Berkasmu tersimpan. Hubungi admin, lalu coba kirim lagi.',
+  PICKUP_CAPACITY:'Antrean pesanan sedang penuh. Coba lagi nanti.',
+  STALE_VERSION:'Data pesanan sudah berubah. Muat ulang lalu coba lagi.',
+  LOCAL_BACKEND_UNAVAILABLE:'Layanan sedang tidak dapat dihubungi. Coba lagi sebentar.',
+}
 export function jobFailure(error:unknown){
   const e=error instanceof JobError?error:new JobError('INTERNAL_ERROR',500)
-  return json({error:{code:e.code,message:'Request rejected'}},e.status)
+  return json({error:{code:e.code,message:errorMessages[e.code]??'Permintaan tidak dapat diproses. Muat ulang halaman lalu coba lagi.'}},e.status)
 }
 export async function adminAuth(request:Request){
   if(!['GET','HEAD'].includes(request.method))assertOrigin(request)
@@ -103,7 +116,8 @@ export async function memberAuth(request:Request){
   const db=localDb();const {data:{user},error}=await db.auth.getUser(token)
   if(error||!user||!user.email_confirmed_at)throw new JobError('UNAUTHENTICATED',401)
   const {data:membership,error:membershipError}=await db.from('member_memberships').select('user_id').eq('user_id',user.id).eq('status','verified').maybeSingle()
-  if(membershipError||!membership)throw new JobError('FORBIDDEN',403)
+  if(membershipError)throw new JobError('LOCAL_BACKEND_UNAVAILABLE',503)
+  if(!membership)throw new JobError('NOT_MEMBER',403)
   return {db,user}
 }
 export async function workerAuth(request:Request){

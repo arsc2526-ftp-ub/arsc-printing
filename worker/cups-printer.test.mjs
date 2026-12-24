@@ -24,6 +24,22 @@ test('CUPS maps supported print settings and persists a replayable receipt', asy
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('CUPS keeps original size only for 1-up jobs that ask for it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arsc-cups-'));
+  const pdf = path.join(dir, 'test.pdf');
+  fs.writeFileSync(pdf, '%PDF-1.4\nfixture');
+  const adapter = new CupsPrinterAdapter({ queue: 'BROTHER_DCP_T220', receiptsDir: path.join(dir, 'receipts') });
+  const args = (options) => adapter.buildArgs({ jobId: crypto.randomUUID(), filePath: pdf, options });
+  try {
+    const original = args({ scaleMode: '100', layout: '1-up' });
+    assert.ok(original.includes('print-scaling=none') && !original.includes('fit-to-page'));
+    for (const options of [{}, { scaleMode: 'fit' }, { scaleMode: '100', layout: '2-up' }]) {
+      const fitted = args(options);
+      assert.ok(fitted.includes('fit-to-page') && !fitted.includes('print-scaling=none'));
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('CUPS adapter rejects F4 unless the queue explicitly advertises a mapping', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arsc-cups-'));
   const pdf = path.join(dir, 'test.pdf');

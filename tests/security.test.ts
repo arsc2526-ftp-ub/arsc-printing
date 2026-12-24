@@ -75,10 +75,10 @@ test('proof accepts parsed PNG/JPEG only; SVG, wrong magic and oversize rejected
 })
 
 test('server price and print time use sheet count; canonical and presign paths exclude traversal',()=>{
- assert.equal(computePrice(2,3,'bw'),3000);assert.equal(computePrice(2,3,'color'),4500)
- assert.equal(computePrice(10,1,'bw','2-up'),2500)
- assert.equal(computePrice(9,3,'bw','2-up'),7500)
- assert.equal(computePrice(9,2,'color','4-up'),4500)
+ assert.equal(computePrice(2,3,'bw'),1800);assert.equal(computePrice(2,3,'color'),3000)
+ assert.equal(computePrice(10,1,'bw','2-up'),1500)
+ assert.equal(computePrice(9,3,'bw','2-up'),4500)
+ assert.equal(computePrice(9,2,'color','4-up'),3000)
  assert.equal(estimatePrintTime(10,1,'bw','2-up'),10)
  assert.equal(estimatePrintTime(9,2,'color','4-up'),18)
  assert.throws(()=>computePrice(501,1,'bw'),/INVALID_INPUT/)

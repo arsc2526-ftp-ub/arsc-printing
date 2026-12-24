@@ -36,7 +36,15 @@ function toFriendlyUploadError(err: unknown, fallback: string): string {
   return fallback;
 }
 
-async function countPdfPagesSafe(file: File): Promise<number> {
+/** Every page is A4 (either orientation), within 2 mm. */
+function isA4Document(doc: PDFDocument): boolean {
+  return doc.getPages().every((page) => {
+    const { width, height } = page.getSize();
+    return Math.abs(Math.min(width, height) - 595.28) < 6 && Math.abs(Math.max(width, height) - 841.89) < 6;
+  });
+}
+
+async function inspectPdfSafe(file: File): Promise<{ pages: number; a4: boolean }> {
   if (file.size > 10 * 1024 * 1024) {
     throw new Error(COPY_VALIDATION.pdfSize);
   }
@@ -46,13 +54,13 @@ async function countPdfPagesSafe(file: File): Promise<number> {
   );
   const parsePromise = (async () => {
     const doc = await PDFDocument.load(buffer, { ignoreEncryption: false });
-    return doc.getPageCount();
+    return { pages: doc.getPageCount(), a4: isA4Document(doc) };
   })();
-  const count = await Promise.race([parsePromise, timeoutPromise]);
-  if (!Number.isFinite(count) || count < 1) {
+  const result = await Promise.race([parsePromise, timeoutPromise]);
+  if (!Number.isFinite(result.pages) || result.pages < 1) {
     throw new Error(COPY_VALIDATION.invalidPdf);
   }
-  return count;
+  return result;
 }
 
 export default function OrderPage() {
@@ -69,12 +77,26 @@ export default function OrderPage() {
   const [proofAcked, setProofAcked] = React.useState(false);
   const [idempotencyKey] = React.useState(() => crypto.randomUUID());
   const [memberEmail, setMemberEmail] = React.useState<string | null>(null);
+  const [nonMemberEmail, setNonMemberEmail] = React.useState<string | null>(null);
   React.useEffect(() => {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
     const client = createClient();
-    void client.auth.getSession().then(({data}) => setMemberEmail(data.session?.user.email ?? null));
-    const {data:{subscription}} = client.auth.onAuthStateChange((_event, session) => setMemberEmail(session?.user.email ?? null));
-    return () => subscription.unsubscribe();
+    let latest = 0;
+    // Accounts are shared by all ARSC apps, so a session alone does not prove Printing membership.
+    const checkMembership = async (session: { access_token: string; user: { email?: string } } | null) => {
+      const run = ++latest;
+      const email = session?.user.email ?? null;
+      const response = session && await fetch('/api/member/orders', {
+        headers: { Authorization: `Bearer ${session.access_token}` }, cache: 'no-store',
+      }).catch(() => null);
+      if (run !== latest) return;
+      setMemberEmail(response?.ok ? email : null);
+      setNonMemberEmail(response?.status === 403 ? email : null);
+    };
+    void client.auth.getSession().then(({data}) => checkMembership(data.session));
+    // Supabase warns against awaiting inside this callback; checkMembership only calls our own API.
+    const {data:{subscription}} = client.auth.onAuthStateChange((_event, session) => { void checkMembership(session); });
+    return () => { latest++; subscription.unsubscribe(); };
   }, []);
 
   // Step 1 fields
@@ -85,6 +107,8 @@ export default function OrderPage() {
   const [paperSize, setPaperSize] = React.useState<'A4'>('A4');
   const [pagesPerSheet, setPagesPerSheet] = React.useState<1 | 2 | 4>(1);
   const [orientation, setOrientation] = React.useState<'portrait' | 'landscape'>('portrait');
+  const [scaleMode, setScaleMode] = React.useState<'fit' | '100'>('100');
+  const [isA4, setIsA4] = React.useState<boolean | null>(null);
   const [notes, setNotes] = React.useState('');
 
   const [pdfFile, setPdfFile] = React.useState<File | null>(null);
@@ -121,6 +145,7 @@ export default function OrderPage() {
     setPdfFile(file);
     setDocAcked(false);
     setPageCount(null);
+    setIsA4(null);
     setError('');
     if (!file) return;
 
@@ -128,8 +153,10 @@ export default function OrderPage() {
     setPdfUrl(url);
     setParsingPdf(true);
     try {
-      const count = await countPdfPagesSafe(file);
-      setPageCount(count);
+      const { pages, a4 } = await inspectPdfSafe(file);
+      setPageCount(pages);
+      setIsA4(a4);
+      setScaleMode(a4 ? '100' : 'fit');
     } catch (err) {
       setPageCount(null);
       setError(err instanceof Error ? err.message : COPY_VALIDATION.invalidPdf);
@@ -333,7 +360,7 @@ export default function OrderPage() {
             color_mode: colorMode,
             paper_size: paperSize,
             layout: `${pagesPerSheet}-up`,
-            scale_mode: 'fit',
+            scale_mode: pagesPerSheet === 1 ? scaleMode : 'fit',
             orientation,
             user_note: notes.trim() || '',
           }),
@@ -387,7 +414,7 @@ export default function OrderPage() {
           {COPY_PAGES.order.text002}
         </p>
         <div className="mt-space3 p-space4 rounded-l bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap items-center justify-between gap-space2">
-          <p>{memberEmail ? `Masuk sebagai anggota ARSC (${memberEmail}). Pesanan anggota langsung masuk antrean cetak tanpa persetujuan operator; pembayaran tetap tercatat untuk verifikasi.` : <>Belum masuk sebagai anggota ARSC? <Link href="/member" className="font-semibold underline">Masuk untuk cetak langsung dan melihat riwayat</Link>.</>}</p>
+          <p>{memberEmail ? `Masuk sebagai anggota ARSC (${memberEmail}). Pesanan anggota langsung masuk antrean cetak tanpa persetujuan operator; pembayaran tetap tercatat untuk verifikasi.` : nonMemberEmail ? `Akun ${nonMemberEmail} belum terdaftar sebagai anggota di ARSC Printing. Pesanan ini diproses sebagai pengguna umum: unggah bukti bayar, lalu tunggu persetujuan operator. Hubungi admin untuk mendaftarkan akunmu.` : <>Belum masuk sebagai anggota ARSC? <Link href="/member" className="font-semibold underline">Masuk untuk cetak langsung dan melihat riwayat</Link>.</>}</p>
         </div>
 
         {/* §5 3-step Stepper */}
@@ -649,6 +676,48 @@ export default function OrderPage() {
                   </div>
                 </div>
 
+                {/* Segmented: Ukuran cetak (n-up selalu diperkecil, jadi hanya untuk 1 halaman per lembar) */}
+                {pagesPerSheet === 1 && (
+                  <div>
+                    <span className="block text-labelLarge-emphasized mb-space2">Ukuran cetak</span>
+                    <div role="radiogroup" aria-label="Ukuran cetak" aria-describedby="scale-help" className="flex h-12 rounded-full border border-[var(--md-sys-color-outline)] overflow-hidden">
+                      {([
+                        { id: '100', label: 'Ukuran asli' },
+                        { id: 'fit', label: 'Sesuaikan ke kertas' },
+                      ] as const).map((opt) => {
+                        const active = scaleMode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            disabled={!!draft || busy}
+                            onClick={() => setScaleMode(opt.id)}
+                            style={getM3LayerVars('secondaryContainer')}
+                            className={`m3-control flex-1 h-full flex items-center justify-center gap-space2 text-labelLarge ${
+                              active
+                                ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-bold'
+                                : 'text-[var(--md-sys-color-on-surface)]'
+                            }`}
+                          >
+                            <M3StateLayer />
+                            {active && <CheckCircleDuotone className="w-4 h-4" aria-hidden="true" />}
+                            <span>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p id="scale-help" className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)] mt-space2">
+                      {scaleMode === '100'
+                        ? isA4 === false
+                          ? 'PDF ini bukan A4, jadi bagian tepinya bisa terpotong. Pilih Sesuaikan ke kertas jika ragu.'
+                          : 'Margin dokumen dicetak apa adanya. Cocok untuk skripsi dan laporan.'
+                        : 'Halaman diperkecil atau diperbesar agar muat, jadi margin bisa bergeser.'}
+                    </p>
+                  </div>
+                )}
+
                 {/* Segmented: Orientasi */}
                 <div>
                   <span className="block text-labelLarge-emphasized mb-space2">Orientasi</span>
@@ -825,7 +894,7 @@ export default function OrderPage() {
                   <div><strong>{COPY_PAGES.order.text004}:</strong> {customerName}</div>
                   <div><strong>{COPY_PAGES.order.text005}:</strong> {contact}</div>
                   <div><strong>{COPY_UI.dropzonePdf}:</strong> {pdfFile?.name} ({pageCount} hal)</div>
-                  <div><strong>Pengaturan:</strong> {copies}×, {colorMode === 'color' ? 'Warna' : 'Hitam putih'}, {paperSize}, {pagesPerSheet}-up, {orientation === 'portrait' ? 'Tegak' : 'Mendatar'}</div>
+                  <div><strong>Pengaturan:</strong> {copies}×, {colorMode === 'color' ? 'Warna' : 'Hitam putih'}, {paperSize}, {pagesPerSheet} halaman per lembar, {pagesPerSheet === 1 && scaleMode === '100' ? 'ukuran asli' : 'disesuaikan ke kertas'}, {orientation === 'portrait' ? 'Tegak' : 'Mendatar'}</div>
                   <div><strong>Estimasi biaya:</strong> <span className="font-code">Rp {estimatedTotal?.toLocaleString('id-ID')}</span></div>
                 </div>
 

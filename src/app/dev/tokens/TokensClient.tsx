@@ -797,7 +797,7 @@ export function TokensClient() {
                   }
                 >
                   <div className="p-space4 rounded-l bg-[var(--md-sys-color-surface-container)] font-code text-sm">
-                    10 × 1 × Rp 500 = Rp 5.000
+                    10 × 1 × Rp 300 = Rp 3.000
                   </div>
                 </M3ResponsiveDialog>
               </div>

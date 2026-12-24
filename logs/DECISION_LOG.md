@@ -1,4 +1,16 @@
 ﻿# Decision Log (Architecture Decision Records)
+### [DEC-031] Tarif Rp 300/Rp 500, Ukuran Asli untuk 1-up, Keanggotaan dari Server, dan Simulasi PGlite
+- **Date**: 2026-12-24
+- **Status**: Implemented & verified locally; owner approved production release. Physical margin check waits for `arsc-t530`. The account-deletion SQL is Proposed.
+- **Context**: Owner set new tariffs. Every order was sent as `fit`, which can shift the 4-4-3-3 cm thesis margins. The order page treated any signed-in ARSC account as a Printing member. Member orders could not be exercised while the print host is unplugged.
+- **Decision**:
+  - B/W Rp 300 and colour Rp 500 per sheet from one source, `printSheetRate`. Stored `amount_due` values are not recalculated.
+  - 1-up orders offer original size (`scale_mode: 100` → `print-scaling=none`) and default to it for A4 PDFs. 2-up and 4-up always use `fit-to-page`.
+  - The server decides membership; `NOT_MEMBER` (403) and a database failure (503) are separate codes. API messages are user-facing text, so callers branch on `code`.
+  - Add dev dependency `@electric-sql/pglite` to run the real SQL in memory.
+  - Propose `ON DELETE CASCADE` for Printing roles and `SET NULL` for order references, so shared accounts can be deleted while order records remain. `member_memberships_check` then requires only `verified_at`.
+- **Alternatives**: Docker/Supabase local (unavailable on this workstation, heavier); mocked database (would not have caught the membership CHECK conflict); keeping `fit` with a warning (does not fix margins).
+- **Affected components**: `src/lib/print-pricing.ts`, `src/lib/copy.ts`, `src/lib/api-security.ts`, `src/app/order/page.tsx`, `worker/cups-printer.mjs`, `supabase/tests/member-order-sim.test.ts`, `docs/sql/202612240001_*`.
 ### [DEC-030] Offline-Resilient Queue, Stale Lock Recovery, & Honest Worker Telemetry
 - **Date**: 2026-12-14
 - **Status**: Implemented & verified via E2E simulation (39 app tests + 16 worker tests); awaiting live physical test when `arsc-t530` powers on.

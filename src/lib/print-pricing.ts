@@ -10,6 +10,7 @@ export function countPrintSheets(pages: number, copies: number, layout: PrintLay
   return Math.ceil(pages / pagesPerSheet[layout]) * copies;
 }
 
+/** Rupiah per printed sheet. Visible copy in copy.ts must match; tests/home-render.test.ts checks it. */
 export function printSheetRate(color: 'bw' | 'color') {
-  return color === 'color' ? 750 : 500;
+  return color === 'color' ? 500 : 300;
 }

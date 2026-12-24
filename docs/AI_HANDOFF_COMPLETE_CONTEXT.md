@@ -1,7 +1,7 @@
 ---
-status: production-code-deployed-database-pending
-last_verified: 2026-11-30
-active_branch: feat/redesign-v2
+status: production-live-print-host-offline
+last_verified: 2026-12-24
+active_branch: main
 audience: maintainers-operators-and-ai
 sensitivity: restricted-file-processing
 ---
@@ -12,7 +12,11 @@ sensitivity: restricted-file-processing
 
 **ARSC Printing** is the campus document printing web service operated by **Agritech Research and Study Club (ARSC)**, **Fakultas Teknologi Agroindustri dan Biosistem (FTAB), Universitas Brawijaya** (`Sekretariat ARSC Gedung A FTAB UB`).
 
-- **Release state (2026-11-30)**:
+- **Current state (2026-12-24)** — read [`REVIEW_2026-12-24.md`](REVIEW_2026-12-24.md) first; it supersedes the release-state bullets below:
+  - The web app is live. The owner reported on 2026-12-14 that the manual SQL through `202612140001` was run in production.
+  - The print host `arsc-t530` is unplugged at the secretariat. Before it prints anything, sync `worker/` from `main` (the original-size option needs the new `worker/cups-printer.mjs`).
+  - `docs/sql/202612240001_account_deletion_fk.sql` is a draft and has **not** been applied anywhere remote.
+- **Release state (2026-11-30, historical)**:
   - The revised app (member login/history, direct queue for verified members, guest payment approval, worker/API/UI hardening) is committed on `feat/redesign-v2` at `a2a3f32` and merged to `main` by release commit `b566661`.
   - Vero reports a Ready Production deployment from `main` at `https://arsc-printing.vercel.app`; HTTP route checks pass, but `/api/queue` is **503** because the production `arsc_printing` schema and roles are not yet provisioned. Treat the Vercel deployment statement as an operator report; verify live state before relying on it.
   - Production schema/role SQL has **not** been applied. The Production Supabase schema was absent at the last read-only preflight. Never use `supabase db push`; manual SQL needs the full backup restore gate and fresh collision preflight.
@@ -20,8 +24,8 @@ sensitivity: restricted-file-processing
   - A full logical DB/role-metadata and Storage snapshot was created at `E:\OpenBot\Backups\arsc-production-20261130T061759Z\`, encrypted with a Vault key. Decryption/archive/object checksums passed (77 table-data entries; 42 Storage objects, 19,905,722 bytes). Isolated full restore has **not** passed; Docker Desktop could not be started with this Windows account. Snapshot is not yet an accepted recovery point until restore testing succeeds.
   - The printer is intentionally powered off per owner, so physical worker acceptance waits until they turn it on and request a controlled paper test.
 - **Confirmed public business & product facts** (from `src/lib/copy.ts`, `docs/COPY_MANIFEST.json`, and `src/lib/storage.ts`):
-  - **Tariffs (server-computed via `computePrice` in `src/lib/storage.ts`)**: Black & White (`bw`) **Rp 500/halaman**; Color (`color`) **Rp 750/halaman**.
-  - **Paper & print options**: `A4` and `F4`; `layout` (`1-up`, `2-up`, `4-up`); `scale_mode` (`fit`, `fill`, `100`); `orientation` (`portrait`, `landscape`); `user_note` (max 500 chars).
+  - **Tariffs (server-computed via `computePrice` in `src/lib/storage.ts`)**: Black & White (`bw`) **Rp 300/lembar**; Color (`color`) **Rp 500/lembar** (owner decision 2026-12-24, DEC-031). Orders created earlier keep their stored `amount_due`.
+  - **Paper & print options**: `A4` and `F4`; `layout` (`1-up`, `2-up`, `4-up`); `scale_mode` (`fit`, `100`; `100` prints at original size, 1-up only); `orientation` (`portrait`, `landscape`); `user_note` (max 500 chars).
   - **Quantity & upload limits**: `copies` `1..100`, `pages` `1..500`, `copies * pages <= 1000`; document PDF `<= 10 MiB` (validated by `%PDF-` header and `pdf-lib` page count); payment proof PNG/JPEG `<= 5 MiB` (magic bytes validated, pixel area `<= 20,000,000` px).
   - **Service hours**: `"Jam layanan fleksibel. Pesanan akan diperiksa pada sesi berikutnya."` Never invent fixed opening hours or turnaround SLAs.
   - **Payments**: Manual QRIS (`public/qris-arsc.jpeg`) per order + payment proof upload + manual operator verification. There is no account balance/credit feature and no member-account auto-approval path. Automated payment gateway integration (Midtrans) is deferred to a later phase.

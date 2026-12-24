@@ -61,8 +61,8 @@ Using system-native clean sans stacks (`GeistSans`, `-apple-system`, `BlinkMacSy
 1. **Step Indicator**: Clear sequential 3-step breadcrumb on `/order` (1. Unggah & Opsi → 2. Periksa Tagihan → 3. Konfirmasi Bayar).
 2. **File Dropzone**: Tactile, border-dashed container with explicit file-size limit tags, active file preview badge, and page count badge.
 3. **Live Price Estimation Card**: Real-time calculation:
-   $$\text{Estimasi} = (\text{Jumlah Halaman} \times \text{Tarif}) \times \text{Salinan}$$
-   Where B/W = Rp 500/page, Color = Rp 750/page.
+   $$\text{Estimasi} = \lceil \text{Halaman} / \text{Halaman per Lembar} \rceil \times \text{Salinan} \times \text{Tarif}$$
+   Where B/W = Rp 300/sheet, Color = Rp 500/sheet.
    Clear honest label: *"Estimasi tagihan (final dihitung server oleh validasi PDF)."*
 4. **Inline QRIS Modal / Card**: QRIS code rendered directly on `/order` with scan instructions, amount due, and merchant identity (ARSC UB), removing the need to navigate away from the form.
 5. **Visible Focus States**: Explicit 2px focus ring with high-contrast emerald outline (`focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`).

@@ -8,8 +8,8 @@ All AI agents (Antigravity, Gemini, Claude, etc.) and automated tools working on
 ## 0. Project Handoff Entry Point
 
 Before starting work on this repository, **read [`docs/AI_HANDOFF_COMPLETE_CONTEXT.md`](docs/AI_HANDOFF_COMPLETE_CONTEXT.md) first**.
-- **Active development branch**: `feat/redesign-v2` (contains the hardened print pipeline, SQL migrations, local worker, and Material 3 Expressive UI).
-- **Legacy `main` branch**: Still holds the 2026-09-16 MVP (`28845fc`). Do **not** merge into `main` or modify superproject pointers without explicit owner approval.
+- **Active branch**: `main`, which Vercel deploys to production (`https://arsc-printing.vercel.app`). A push to `main` is a production release and needs explicit owner approval.
+- `feat/redesign-v2` was merged into `main`; do not continue work there. Do **not** modify superproject pointers without explicit owner approval.
 - Update `docs/AI_HANDOFF_COMPLETE_CONTEXT.md` whenever major milestones, production blockers, or architectural boundaries change.
 
 ---
