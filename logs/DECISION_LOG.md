@@ -1,7 +1,7 @@
 ﻿# Decision Log (Architecture Decision Records)
 ### [DEC-031] Tarif Rp 300/Rp 500, Ukuran Asli untuk 1-up, Keanggotaan dari Server, dan Simulasi PGlite
 - **Date**: 2026-12-24
-- **Status**: Implemented & verified locally; owner approved production release. Physical margin check waits for `arsc-t530`. The account-deletion SQL is Proposed.
+- **Status**: Implemented; deployed to production 2026-12-24 (`fd71333`). Physical margin check waits for `arsc-t530`. The account-deletion SQL is Proposed.
 - **Context**: Owner set new tariffs. Every order was sent as `fit`, which can shift the 4-4-3-3 cm thesis margins. The order page treated any signed-in ARSC account as a Printing member. Member orders could not be exercised while the print host is unplugged.
 - **Decision**:
   - B/W Rp 300 and colour Rp 500 per sheet from one source, `printSheetRate`. Stored `amount_due` values are not recalculated.

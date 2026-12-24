@@ -1,4 +1,9 @@
-﻿### [2026-12-24 WIB] [Claude / Tarif baru, ukuran cetak asli, simulasi order anggota, dan tinjauan menyeluruh]
+﻿### [2026-12-24 WIB] [Claude / Rilis produksi tarif baru dan ukuran cetak asli]
+- **Tujuan**: Merilis perubahan DEC-031 atas persetujuan owner.
+- **Tindakan**: Commit `fd71333` di-push ke `main`. Status deploy Vercel untuk commit itu `success`.
+- **Verifikasi produksi (tanpa membuat pesanan)**: beranda menampilkan Rp 300 dan Rp 500. `/`, `/order`, `/track`, `/queue`, `/member`, `/admin/login`, dan `/api/queue` HTTP 200. Di `/order` dengan PDF uji 01 (2 halaman): "Ukuran asli" terpilih otomatis, hitam putih Rp 600, warna Rp 1.000, tanpa galat halaman.
+- **Batas**: Alur login anggota belum diuji di produksi. Cetak nyata menunggu mesin dan internet sekretariat. Sinkronkan `worker/` ke `arsc-t530` sebelum mencetak. SQL `202612240001` belum dijalankan.
+### [2026-12-24 WIB] [Claude / Tarif baru, ukuran cetak asli, simulasi order anggota, dan tinjauan menyeluruh]
 - **Tujuan**: Memenuhi permintaan owner: tarif hitam putih Rp 300 dan warna Rp 500, perbaikan margin, simulasi order anggota selagi server sekretariat dicabut, serta tinjauan berbasis bukti.
 - **Perubahan**:
   - Tarif di `src/lib/print-pricing.ts`, `src/lib/copy.ts`, `docs/COPY_MANIFEST.json`, dan Footer. Pesanan lama tetap memakai `amount_due` yang tersimpan.
