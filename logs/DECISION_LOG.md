@@ -1,4 +1,12 @@
 ﻿# Decision Log (Architecture Decision Records)
+### [DEC-033] Logo dan ikon disalin dari satu sumber
+- **Tanggal**: 2026-12-25
+- **Status**: Diterima
+- **Konteks**: Setiap situs ARSC memakai potongan logo dan ikon yang berbeda. Pemilik meminta logo HD baru dan ikon yang seragam.
+- **Keputusan**: Berkas logo dan ikon sama persis di kelima situs, dengan arsc-home sebagai acuan. Logonya punya garis tepi putih, jadi satu berkas cukup untuk mode terang dan gelap.
+- **Alternatif**: Memuat logo langsung dari arsc-home membuat situs ini bergantung pada situs lain, jadi tidak dipakai.
+- **Komponen**: `public/`, `src/app/layout.tsx`.
+
 ### [DEC-032] Tampilan Mengikuti arsc-home, Pratinjau per Lembar, Anggota Dikelola dari Admin
 - **Tanggal**: 2026-12-25
 - **Status**: Diterima; di kode, belum dirilis. SQL `202612250001` belum dijalankan di mana pun.

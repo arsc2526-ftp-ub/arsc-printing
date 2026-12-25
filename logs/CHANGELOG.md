@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Browser tests against a simulated Supabase (`bun run test:e2e`), CI workflow, and an officer guide in `MULAI_DI_SINI/`.
 
 ### Changed (2026-12-25)
+- New HD ARSC logo, and a browser icon shared by all ARSC sites.
 - Visual design, typefaces, and logo follow arsc-home; wording is unified and free of server jargon.
 - Next.js 16.5.3, zod 4, pdfjs-dist 6.5; 47 unused files and 37 unused packages removed.
 - `src/middleware.ts` is now `src/proxy.ts` and only guards `/admin`.

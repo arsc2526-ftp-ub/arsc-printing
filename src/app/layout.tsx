@@ -24,8 +24,7 @@ export const metadata: Metadata = {
   authors: [{ name: 'ARSC Printing' }],
   icons: {
     icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
+    apple: '/ikon-apple.png',
   },
   openGraph: {
     title: 'ARSC Printing: cetak dokumen di kampus',
