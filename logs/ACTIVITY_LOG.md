@@ -1,4 +1,9 @@
-﻿### [2026-12-25 11:25 WIB] [Claude / Rilis tampilan baru dan perbaikan admin]
+﻿### [2026-12-25 11:55 WIB] [Claude / Build di CI]
+- **Tindakan**: CI pertama gagal di langkah build, karena halaman `/admin` butuh alamat Supabase saat dirender dan CI tidak punya `.env.local`. Langkah itu diberi nilai contoh. Situs produksi tidak terpengaruh.
+- **Berkas**: `.github/workflows/ci.yml`, `logs/ACTIVITY_LOG.md`.
+- **Verifikasi**: Rilis `7a818f5` diperiksa di produksi: lima halaman bersih di 375 dan 1280 px, tarif Rp 300 dan Rp 500, dan API admin menolak tamu.
+
+### [2026-12-25 11:25 WIB] [Claude / Rilis tampilan baru dan perbaikan admin]
 - **Tujuan**: Merilis pekerjaan 25 Desember setelah pemilik menyetujui rilis semua situs berurutan.
 - **Tindakan**: Commit dan push ke `main`. Kedua SQL (`202612240001`, `202612250001`) belum dijalankan di `arsc`, jadi tab Anggota di `/admin` memberi tahu bahwa SQL-nya belum terpasang.
 - **Berkas**: `logs/ACTIVITY_LOG.md`.
