@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Security (2026-12-25)
+- The unused `documents` bucket from the old version is private (`docs/sql/202612250002_close_legacy_documents.sql`).
+
 ### Added (2026-12-25)
 - `docs/UJI_MESIN_SEKRETARIAT.md`: one checklist for the first test on the real printer.
 - Print preview shows the printed sheet, including 2 and 4 pages per sheet; page direction is read from the PDF.

@@ -1,4 +1,12 @@
 ﻿# Decision Log (Architecture Decision Records)
+### [DEC-035] Bucket lama ditutup, isinya tidak dihapus
+- **Tanggal**: 2026-12-25
+- **Status**: Diterima, terpasang di `arsc` dan `arsc-test`
+- **Konteks**: Bucket `documents` berasal dari Printing versi lama. Aplikasi sekarang memakai `arsc_printing_documents` yang privat.
+- **Keputusan**: Bucket dibuat privat dan aturan akses umumnya dicabut.
+- **Alternatif**: Menghapus bucket. Tidak dipilih karena penghapusan tidak bisa dibatalkan dan isinya belum ditinjau pemilik.
+- **Komponen**: `docs/sql/202612250002_close_legacy_documents.sql`.
+
 ### [DEC-034] Server di Singapura dan keluar per situs
 - **Tanggal**: 2026-12-25
 - **Status**: Diterima, dirilis 25 Desember 2026

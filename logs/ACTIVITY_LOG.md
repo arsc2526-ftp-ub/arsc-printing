@@ -1,4 +1,10 @@
-﻿### [2026-12-25 16:59 WIB] [Claude / Tanda memuat saat masuk dan server Singapura]
+﻿### [2026-12-25 19:00 WIB] [Claude / Bucket lama ditutup]
+- **Tujuan**: Menutup tempat berkas `documents` dari Printing versi lama, yang sudah tidak dipakai.
+- **Tindakan**: SQL-nya dijalankan pemilik di `arsc`, dan dijalankan di `arsc-test` atas izin pemilik. Berkas lama tidak dihapus.
+- **Berkas**: `docs/sql/202612250002_close_legacy_documents.sql`, `logs/*`.
+- **Verifikasi**: Pemeriksaan di akhir SQL PASS di kedua database. Halaman pesan tetap terbuka tanpa galat. Printing memakai `arsc_printing_documents`, yang sejak awal privat.
+
+### [2026-12-25 16:59 WIB] [Claude / Tanda memuat saat masuk dan server Singapura]
 - **Tujuan**: Pemilik melihat tombol masuk seperti tidak bereaksi, dan meminta hiasan yang tidak perlu dihapus. Dikerjakan bersama tinjauan keamanan kelima situs.
 - **Tindakan**:
   - Tombol masuk petugas dan anggota menampilkan keadaannya: memeriksa akun, lalu membuka halaman. Dulu tanda memuatnya hilang sebelum halamannya terbuka. Kata sandi yang salah dan koneksi yang putus sekarang punya pesan berbeda.
