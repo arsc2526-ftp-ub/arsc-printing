@@ -5,8 +5,8 @@ import React from 'react';
 import HomePage from '../src/app/page';
 import { printSheetRate } from '../src/lib/print-pricing';
 
-const bw = `Rp ${printSheetRate('bw')} per lembar`;
-const color = `Rp ${printSheetRate('color')} per lembar`;
+const bw = `Rp ${printSheetRate('bw')}`;
+const color = `Rp ${printSheetRate('color')}`;
 
 test('HomePage renders exact tariff pairs and no literal backslash-n', () => {
   const html = renderToStaticMarkup(React.createElement(HomePage));

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { m3Transition } from '@/lib/motion';
 import { createClient } from '@/lib/supabase/client';
+import { AdminMembers } from '@/components/AdminMembers';
 import StatusBadge from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { M3ResponsiveDialog, m3Toast, CountUp } from '@/components/m3';
@@ -29,7 +30,7 @@ import type { AdminAction } from '@/types/print-job';
 
 const IS_SIMULATION = process.env.NEXT_PUBLIC_ARSC_SIMULATION === 'true';
 const COPY_SIMULATION_DISCLOSURE =
-  'Mode simulasi: alur ini memakai printer uji. Tidak ada dokumen fisik yang dicetak.';
+  'Mode simulasi: alur ini memakai printer uji. Tidak ada dokumen yang dicetak.';
 
 const formatCopy = (template: string, vars: Record<string, string | number>) => {
   let out = template;
@@ -113,6 +114,9 @@ const formatWib = (iso: string | null | undefined) => {
     timeZone: 'Asia/Jakarta',
   });
 };
+
+const formatDay = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
 
 const formatWorkerOption = (w: WorkerItem) => {
   const last4 = w.id.slice(-4);
@@ -199,7 +203,7 @@ export default function AdminDashboard() {
       const headers = await getAuthHeaders();
       const res = await fetch('/api/admin/workers', { headers, cache: 'no-store' });
       if (!res.ok) {
-        throw new Error('Daftar perangkat belum dapat diperbarui.');
+        throw new Error('Daftar printer belum dapat diperbarui.');
       }
       const data = await res.json();
       const list: WorkerItem[] = data.items || data.workers || [];
@@ -448,11 +452,15 @@ export default function AdminDashboard() {
     },
     summary: {
       title: COPY_PAGES.admin.text003,
-      subtitle: 'Ringkasan jumlah pesanan, halaman dipesan, dan pembayaran terverifikasi harian.',
+      subtitle: 'Jumlah pesanan, halaman, dan pembayaran per hari.',
     },
     workers: {
-      title: 'Perangkat cetak',
-      subtitle: 'Status registrasi worker dan pilihan perangkat tujuan antrean cetak.',
+      title: 'Printer',
+      subtitle: 'Printer yang terdaftar untuk menerima antrean cetak.',
+    },
+    members: {
+      title: 'Anggota dan petugas',
+      subtitle: 'Siapa yang bisa mencetak langsung, dan siapa yang mengelola pesanan.',
     },
   };
 
@@ -593,7 +601,7 @@ export default function AdminDashboard() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] p-4 sm:p-5">
             <p className="text-bodyMedium text-[var(--md-sys-color-on-surface-variant)]">
-              Ingin melihat daftar pesanan pada tanggal <strong className="text-[var(--md-sys-color-on-surface)]">{summaryDate}</strong>?
+              Ingin melihat daftar pesanan pada tanggal <strong className="text-[var(--md-sys-color-on-surface)]">{formatDay(summaryDate)}</strong>?
             </p>
             <Button
               variant="secondary"
@@ -612,16 +620,18 @@ export default function AdminDashboard() {
         </section>
       )}
 
-      {/* TAB 2: PERANGKAT CETAK */}
+      {activeTab === 'members' && <AdminMembers getHeaders={getAuthHeaders} />}
+
+      {/* TAB 2: PRINTER */}
       {activeTab === 'workers' && (
-        <section aria-label="Daftar perangkat cetak" className="space-y-4">
+        <section aria-label="Daftar printer" className="space-y-4">
           <div
             role="status"
             className="flex items-start gap-2.5 p-4 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] text-bodySmall text-[var(--md-sys-color-on-surface-variant)]"
           >
             <ClockDuotone className="w-4 h-4 shrink-0 mt-0.5 text-[var(--md-sys-color-primary)]" aria-hidden={true} />
             <span>
-              Status berikut menunjukkan registrasi worker di basis data, bukan sinyal heartbeat real-time. Periksa printer fisik di sekretariat jika antrean tidak bergerak.
+              Daftar ini hanya menunjukkan printer yang terdaftar, bukan printer yang sedang menyala. Kalau antrean tidak bergerak, periksa printer dan komputernya di sekretariat.
             </span>
           </div>
 
@@ -633,7 +643,7 @@ export default function AdminDashboard() {
                   className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodySmall"
                 >
                   <span>
-                    Ada <strong>{readyJobsCount}</strong> pekerjaan cetak berstatus siap antrean (menunggu perangkat sekretariat aktif untuk memproses).
+                    Ada <strong>{readyJobsCount}</strong> pesanan yang menunggu dicetak. Prosesnya berjalan saat komputer sekretariat menyala.
                   </span>
                 </div>
               )}
@@ -643,7 +653,7 @@ export default function AdminDashboard() {
                   className="flex flex-wrap items-center justify-between gap-2 p-4 rounded-2xl bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] text-bodySmall"
                 >
                   <span>
-                    Ada <strong>{needsReconciliationCount}</strong> pekerjaan berstatus perlu rekonsiliasi yang menunggu pemeriksaan operator di tab Pesanan.
+                    Ada <strong>{needsReconciliationCount}</strong> pesanan yang hasil cetaknya perlu diperiksa. Buka tab Pesanan.
                   </span>
                 </div>
               )}
@@ -652,11 +662,11 @@ export default function AdminDashboard() {
 
           {workersLoading ? (
             <div className="p-6 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] text-bodyMedium text-[var(--md-sys-color-on-surface-variant)]">
-              Memuat daftar perangkat…
+              Memuat daftar printer…
             </div>
           ) : workers.length === 0 ? (
             <div className="p-6 rounded-2xl bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] text-bodyMedium">
-              Belum ada perangkat cetak aktif yang terdaftar.
+              Belum ada printer yang aktif.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -674,14 +684,14 @@ export default function AdminDashboard() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] flex items-center justify-center shrink-0">
+                        <span className="w-10 h-10 rounded-m bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] flex items-center justify-center shrink-0">
                           <PrinterDuotone className="w-5 h-5" aria-hidden={true} />
                         </span>
                         <div>
-                          <h2 className="text-titleMedium font-semibold text-[var(--md-sys-color-on-surface)] font-mono">
+                          <h2 className="text-titleMedium font-semibold text-[var(--md-sys-color-on-surface)] font-display tabular-nums">
                             {w.printerKey}
                           </h2>
-                          <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)] font-mono">
+                          <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)] font-display tabular-nums">
                             ID ···{w.id.slice(-8)}
                           </p>
                         </div>
@@ -699,8 +709,8 @@ export default function AdminDashboard() {
 
                     <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)]">
                       {isFake
-                        ? 'Perangkat uji simulasi (tidak mencetak ke kertas fisik).'
-                        : 'Worker printer fisik terdaftar untuk antrean produksi.'}
+                        ? 'Printer uji. Tidak mencetak ke kertas.'
+                        : 'Printer sungguhan di sekretariat.'}
                     </p>
 
                     <div className="flex items-center justify-between pt-2 border-t border-[var(--md-sys-color-outline-variant)]/60">
@@ -712,10 +722,10 @@ export default function AdminDashboard() {
                         disabled={!w.enabled || isSelected}
                         onClick={() => {
                           setSelectedWorkerId(w.id);
-                          m3Toast.success(`Perangkat tujuan diatur ke ${w.printerKey}.`);
+                          m3Toast.success(`Printer tujuan diatur ke ${w.printerKey}.`);
                         }}
                       >
-                        {isSelected ? 'Terpilih' : 'Pilih perangkat'}
+                        {isSelected ? 'Terpilih' : 'Pilih printer'}
                       </Button>
                     </div>
                   </div>
@@ -732,15 +742,15 @@ export default function AdminDashboard() {
           {/* Compact Summary Strip */}
           {!summaryError && summary && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-baseline justify-between">
+              <div className="rounded-m bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-baseline justify-between">
                 <span className="text-labelMedium text-[var(--md-sys-color-on-surface-variant)]">
-                  Hari ini ({summaryDate})
+                  {formatDay(summaryDate)}
                 </span>
                 <span className="text-titleMedium font-display tabular-nums text-[var(--md-sys-color-on-surface)]">
                   {summary.orderCount} pesanan
                 </span>
               </div>
-              <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-baseline justify-between">
+              <div className="rounded-m bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-baseline justify-between">
                 <span className="text-labelMedium text-[var(--md-sys-color-on-surface-variant)]">
                   {COPY_PAGES.admin.text006}
                 </span>
@@ -748,7 +758,7 @@ export default function AdminDashboard() {
                   {summary.pages}
                 </span>
               </div>
-              <div className="rounded-xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-baseline justify-between">
+              <div className="rounded-m bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] px-4 py-3 flex items-baseline justify-between">
                 <span className="text-labelMedium text-[var(--md-sys-color-on-surface-variant)]">
                   Terverifikasi
                 </span>
@@ -778,8 +788,8 @@ export default function AdminDashboard() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={COPY_PAGES.admin.text016}
-                  className="w-full h-11 px-4 rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-bodyMedium text-[var(--md-sys-color-on-surface)] focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+                  placeholder="Contoh: ARSC-1234"
+                  className="w-full h-11 px-4 rounded-m border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-bodyMedium text-[var(--md-sys-color-on-surface)] focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)]"
                 />
               </div>
 
@@ -796,7 +806,7 @@ export default function AdminDashboard() {
                     id="worker-select"
                     value={selectedWorkerId}
                     onChange={(e) => setSelectedWorkerId(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-bodyMedium text-[var(--md-sys-color-on-surface)]"
+                    className="w-full h-11 px-3 rounded-m border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-bodyMedium text-[var(--md-sys-color-on-surface)]"
                   >
                     {workers.map((w) => (
                       <option key={w.id} value={w.id} disabled={!w.enabled}>
@@ -806,7 +816,7 @@ export default function AdminDashboard() {
                   </select>
                 ) : (
                   <p className="text-bodySmall text-[var(--md-sys-color-error)] py-2">
-                    Belum ada perangkat cetak aktif yang terdaftar.
+                    Belum ada printer yang aktif.
                   </p>
                 )}
               </div>
@@ -818,7 +828,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   key={chip.key}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                  className={`px-3 py-1.5 rounded-m text-sm font-medium border transition-colors ${
                     statusFilter === chip.key
                       ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] border-transparent'
                       : 'border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/5'
@@ -911,7 +921,7 @@ export default function AdminDashboard() {
             {error && (
               <div
                 role="alert"
-                className="p-4 rounded-xl bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] text-bodyMedium flex flex-wrap items-center justify-between gap-3"
+                className="p-4 rounded-m bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] text-bodyMedium flex flex-wrap items-center justify-between gap-3"
               >
                 <span>{error}</span>
                 <Button variant="ghost" onClick={() => void fetchOrders()}>
@@ -925,17 +935,17 @@ export default function AdminDashboard() {
                 {readyJobsCount > 0 && (
                   <div
                     role="status"
-                    className="p-3.5 px-4 rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodySmall"
+                    className="p-3.5 px-4 rounded-m bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodySmall"
                   >
-                    Terdapat <strong>{readyJobsCount}</strong> pesanan dalam antrean cetak menunggu perangkat sekretariat aktif.
+                    Ada <strong>{readyJobsCount}</strong> pesanan yang menunggu dicetak. Prosesnya berjalan saat komputer sekretariat menyala.
                   </div>
                 )}
                 {needsReconciliationCount > 0 && (
                   <div
                     role="alert"
-                    className="p-3.5 px-4 rounded-xl bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] text-bodySmall"
+                    className="p-3.5 px-4 rounded-m bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] text-bodySmall"
                   >
-                    Terdapat <strong>{needsReconciliationCount}</strong> pesanan berstatus perlu rekonsiliasi yang membutuhkan pemeriksaan hasil cetak oleh operator.
+                    Ada <strong>{needsReconciliationCount}</strong> pesanan yang hasil cetaknya perlu diperiksa langsung di printer.
                   </div>
                 )}
               </div>
@@ -985,7 +995,7 @@ export default function AdminDashboard() {
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-3">
-                            <span className="font-mono text-[22px] leading-7 font-bold tracking-tight text-[var(--md-sys-color-primary)]">
+                            <span className="font-display tabular-nums text-[22px] leading-7 font-bold tracking-tight text-[var(--md-sys-color-primary)]">
                               {(order as Order & { pickupCode?: string; pickup_code?: string })
                                 .pickupCode ||
                                 (order as Order & { pickup_code?: string }).pickup_code ||
@@ -1004,7 +1014,7 @@ export default function AdminDashboard() {
                           </p>
                         </div>
 
-                        <div className="flex flex-col sm:items-end gap-1.5">
+                        <div className="flex flex-col items-start sm:items-end gap-1.5">
                           <span className="text-labelSmall px-2.5 py-0.5 rounded-full bg-[var(--md-sys-color-surface-container-high)]">
                             {order.memberStatus === 'verified'
                               ? 'Anggota ARSC'
@@ -1093,6 +1103,12 @@ export default function AdminDashboard() {
                               {COPY_PAGES.admin.text038}
                             </Button>
                           </>
+                        )}
+
+                        {!canApprove && order.status === 'pending_verification' && order.payment_status === 'verified' && !workersLoading && (
+                          <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)]">
+                            Pembayaran sudah sah. Aktifkan satu printer agar pesanan ini bisa disetujui.
+                          </p>
                         )}
 
                         {canApprove && (
@@ -1215,7 +1231,7 @@ export default function AdminDashboard() {
 
             <div className="p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-titleMedium font-bold">
+                <span className="font-display tabular-nums text-titleMedium font-bold">
                   {activeReceipt.order.pickupCode}
                 </span>
                 <StatusBadge status={activeReceipt.order.status} />
@@ -1261,13 +1277,13 @@ export default function AdminDashboard() {
                 onClick={() => setShowDeviceInfo((v) => !v)}
                 className="text-labelLarge text-[var(--md-sys-color-primary)] underline"
               >
-                Informasi perangkat
+                Informasi printer
               </button>
               {showDeviceInfo && (
                 <div className="p-3 rounded-lg bg-[var(--md-sys-color-surface-container)] text-bodySmall space-y-1">
                   {activeReceipt.jobs.map((job) => (
                     <div key={job.id} className="space-y-0.5">
-                      <p>Perangkat: {job.printerKey}</p>
+                      <p>Printer: {job.printerKey}</p>
                       <p className="break-all">Nomor proses: {job.backendJobId || '—'}</p>
                     </div>
                   ))}
@@ -1276,7 +1292,7 @@ export default function AdminDashboard() {
             </div>
 
             <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)]">
-              Status proses belum membuktikan hasil cetak fisik. Petugas tetap perlu memeriksa
+              Status ini belum membuktikan dokumen tercetak. Petugas tetap perlu memeriksa
               dokumen.
             </p>
 
@@ -1307,7 +1323,7 @@ export default function AdminDashboard() {
                   : confirmModal?.type === 'reprint'
                     ? 'Cetak ulang pesanan?'
                     : confirmModal?.type === 'reconcile'
-                      ? 'Rekonsiliasi hasil cetak?'
+                      ? 'Hasil cetak sudah benar?'
                       : 'Batalkan pesanan?'
         }
       >
@@ -1341,7 +1357,7 @@ export default function AdminDashboard() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder={COPY_PAGES.admin.text043}
-              className="w-full h-12 px-4 rounded-xl border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-bodyMedium"
+              className="w-full h-12 px-4 rounded-m border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-bodyMedium"
             />
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setConfirmModal(null)}>
@@ -1367,7 +1383,7 @@ export default function AdminDashboard() {
             <p className="text-bodyMedium">{COPY_PAGES.admin.text049}</p>
             {selectedWorker?.printerKey.toLowerCase().includes('fake') && (
               <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)]">
-                Perangkat yang dipilih adalah simulasi. Tidak ada cetak fisik.
+                Printer yang dipilih adalah printer uji. Tidak ada yang tercetak.
               </p>
             )}
             <div className="flex justify-end gap-2">
@@ -1395,7 +1411,7 @@ export default function AdminDashboard() {
           <div className="space-y-4">
             <p className="text-bodyMedium">
               {IS_SIMULATION
-                ? 'Ini simulasi penyerahan. Tidak ada dokumen fisik yang dicetak atau diserahkan.'
+                ? 'Ini hanya simulasi. Tidak ada dokumen yang dicetak atau diserahkan.'
                 : 'Periksa hasil cetak dan pastikan dokumen sudah diterima pelanggan sebelum mengonfirmasi.'}
             </p>
             <label className="flex items-start gap-2.5 text-bodyMedium cursor-pointer">
@@ -1470,8 +1486,8 @@ export default function AdminDashboard() {
         {confirmModal?.type === 'reconcile' && (
           <div className="space-y-4">
             <p className="text-bodyMedium">
-              Proses cetak sebelumnya memerlukan pemeriksaan petugas. Pastikan hasil cetak fisik di
-              printer sudah diperiksa sebelum menandai selesai di perangkat.
+              Sistem tidak bisa memastikan pesanan ini tercetak lengkap. Hitung lembarnya di printer sebelum
+              menandainya selesai.
             </p>
             <label className="flex items-start gap-2.5 text-bodyMedium cursor-pointer">
               <input
@@ -1480,7 +1496,7 @@ export default function AdminDashboard() {
                 onChange={(e) => setConfirmChecked(e.target.checked)}
                 className="mt-1 h-4 w-4"
               />
-              <span>Saya sudah memeriksa hasil cetak fisik di printer.</span>
+              <span>Saya sudah memeriksa hasil cetaknya di printer.</span>
             </label>
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setConfirmModal(null)}>
@@ -1499,7 +1515,7 @@ export default function AdminDashboard() {
                 }
                 disabled={!confirmChecked || processingOrderId === confirmModal.order.id}
               >
-                Konfirmasi rekonsiliasi
+                Tandai sudah tercetak
               </Button>
             </div>
           </div>

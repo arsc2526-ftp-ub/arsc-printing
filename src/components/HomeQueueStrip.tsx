@@ -47,7 +47,7 @@ export function HomeQueueStrip() {
   }, []);
 
   return (
-    <div className="mt-space6 lg:mt-space12 p-space4 rounded-l bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex flex-wrap items-center justify-between gap-space3">
+    <div className="mt-space6 lg:mt-space12 p-space4 rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex flex-wrap items-center justify-between gap-space3">
       <div className="flex items-center gap-space3">
         <ClockDuotone className="w-5 h-5 shrink-0" aria-hidden="true" />
         <span className="text-bodyMedium-emphasized">

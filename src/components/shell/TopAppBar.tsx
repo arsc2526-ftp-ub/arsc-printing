@@ -1,11 +1,11 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import {
-  PrinterDuotone,
   CircleHalfDuotone,
   UserCircleDuotone,
 } from '@/components/icons';
@@ -64,10 +64,10 @@ export function TopAppBar() {
           href="/"
           className="flex items-center gap-space3 min-h-[48px] text-[var(--md-sys-color-on-surface)]"
         >
-          <span className="w-8 h-8 rounded-s bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] flex items-center justify-center shrink-0">
-            <PrinterDuotone className="w-5 h-5" aria-hidden="true" />
+          <span className="flex h-9 w-14 shrink-0 items-center dark:rounded-s dark:bg-white/95 dark:px-1">
+            <Image src="/logo-arsc.png" alt="" width={56} height={30} className="h-auto w-full" priority />
           </span>
-          <span className="text-titleMedium-emphasized whitespace-nowrap">{COPY_UI.brandName}</span>
+          <span className="font-display text-titleMedium-emphasized whitespace-nowrap tracking-tight">{COPY_UI.brandName}</span>
         </Link>
 
         <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-space6">

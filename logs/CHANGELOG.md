@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added (2026-12-25)
+- Print preview shows the printed sheet, including 2 and 4 pages per sheet; page direction is read from the PDF.
+- "Anggota" tab in `/admin` to add or remove members and admins (needs `docs/sql/202612250001_admin_access.sql`).
+- Browser tests against a simulated Supabase (`bun run test:e2e`), CI workflow, and an officer guide in `MULAI_DI_SINI/`.
+
+### Changed (2026-12-25)
+- Visual design, typefaces, and logo follow arsc-home; wording is unified and free of server jargon.
+- Next.js 16.5.3, zod 4, pdfjs-dist 6.5; 47 unused files and 37 unused packages removed.
+- `src/middleware.ts` is now `src/proxy.ts` and only guards `/admin`.
+
+### Fixed (2026-12-25)
+- Signed-in accounts without admin access are redirected with a reason instead of seeing raw JSON.
+- Paid orders awaiting approval are labelled correctly, and a missing printer is explained.
+
 ### Changed (2026-12-24)
 - Tariffs: black & white Rp 300 and colour Rp 500 per sheet. Existing orders keep their stored amount.
 - A4 PDFs with 1 page per sheet print at original size by default; "Sesuaikan ke kertas" remains available.

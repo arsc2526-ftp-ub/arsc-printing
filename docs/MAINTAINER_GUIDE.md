@@ -20,7 +20,7 @@ The current package has lint and build scripts but no automated test script. His
 - `src/app/admin/`: admin UI and login.
 - `src/app/api/upload/route.ts`: upload boundary.
 - Other `src/app/api/` routes: order query/mutation and cleanup behavior; inspect current source before relying on README examples.
-- `src/lib/supabase/`: client/server/middleware setup.
+- `src/lib/supabase/`: browser and service clients. `src/proxy.ts` guards the `/admin` pages.
 - `src/types/order.ts`: application data contract.
 - `supabase-schema.sql`: schema/setup reference, not remote-deployment proof.
 - `src/contexts/OrderContext.tsx`: demo/client behavior.
@@ -60,4 +60,4 @@ Do not release if the bucket is public, admin enforcement is only client-side, t
 
 ## Local verification note (2026-08-15)
 
-Frozen Bun installation, lint, and production build passed. Build warnings flagged the deprecated Next middleware convention, stale browser compatibility data, and missing `metadataBase`. No test script exists, and no upload, authentication, storage-policy, or cleanup behavior was exercised.
+Frozen Bun installation, lint, and production build passed. Build warnings flagged the deprecated Next middleware convention, stale browser compatibility data, and missing `metadataBase`. No test script existed at that time. **Since 25 December 2026** `bun run test` (unit, worker, member simulation) and `bun run test:e2e` (browser, simulated Supabase) cover ordering, sign-in, approval, and access.

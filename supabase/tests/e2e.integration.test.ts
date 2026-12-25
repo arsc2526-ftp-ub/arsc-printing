@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID,randomBytes,createHash} from 'node:crypto'
 import {readFileSync,mkdirSync,rmSync,writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
 import path from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {createClient} from '@supabase/supabase-js'
@@ -155,7 +156,7 @@ integration('Next API + real Node worker + real Supabase full synthetic flow',{t
  const w=new PrintWorker({workerId:process.env.ARSC_E2E_WORKER,workerSecret:process.env.ARSC_E2E_SECRET,apiBaseUrl:process.env.ARSC_E2E_BASE,stateDir:dir+'/state',tempDir:dir+'/temp',printer,allowedOrigins:[process.env.ARSC_LOCAL_SUPABASE_URL]});
  if(!w.state.acquireLock(w.workerId))throw Error('lock');
  try{const job=await w.claimJob();if(!job)throw Error('no claim');const result=await w.processJob(job);console.log(JSON.stringify({status:result.status,success:result.success,jobId:job.id}));if(!result.success)process.exitCode=1;}finally{w.stopHeartbeat();w.state.releaseLock();}`
- const stateRoot=process.env.ARSC_E2E_STATE_ROOT??'E:/OpenBot/tmp/arsc-printing-e2e'
+ const stateRoot=process.env.ARSC_E2E_STATE_ROOT??path.join(tmpdir(),'arsc-printing-e2e')
  mkdirSync(stateRoot,{recursive:true})
  const state=path.join(stateRoot,randomUUID());mkdirSync(state,{recursive:true});workerStateDir=state
  if(physical){
@@ -236,7 +237,7 @@ integration('Next API + real Node worker + real Supabase full synthetic flow',{t
    }
   }
   if(workerStateDir){
-   const root=path.resolve(process.env.ARSC_E2E_STATE_ROOT??'E:/OpenBot/tmp/arsc-printing-e2e')
+   const root=path.resolve(process.env.ARSC_E2E_STATE_ROOT??path.join(tmpdir(),'arsc-printing-e2e'))
    const target=path.resolve(workerStateDir)
    if(target.startsWith(root+path.sep))rmSync(target,{recursive:true,force:true})
   }

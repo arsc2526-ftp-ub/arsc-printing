@@ -17,7 +17,7 @@ export default {
       fontFamily: {
         display: ["var(--font-display)", "sans-serif"],
         body: ["var(--font-body)", "sans-serif"],
-        code: ["var(--font-code)", "monospace"],
+        code: ["var(--font-display)", "sans-serif"],
       },
       fontSize: {
         // §3 Typography scale tokens: [fontSize, { lineHeight, letterSpacing, fontWeight }]

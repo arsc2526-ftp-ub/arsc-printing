@@ -610,7 +610,7 @@ export function TokensClient() {
               <span className="text-labelMedium font-bold text-[var(--md-sys-color-primary)]">9. Elevated Card (N/A state)</span>
               <p className="text-bodyMedium mt-space2">{COPY_ORDER_STATUS.approved.label}</p>
             </div>
-            <div className="p-space5 rounded-l border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
+            <div className="p-space5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
               <span className="text-labelMedium font-bold text-[var(--md-sys-color-primary)]">10. Outlined Card (N/A state)</span>
               <p className="text-bodyMedium mt-space2">{COPY_ORDER_STATUS.delivered.label}</p>
             </div>
@@ -796,7 +796,7 @@ export function TokensClient() {
                     </M3Pressable>
                   }
                 >
-                  <div className="p-space4 rounded-l bg-[var(--md-sys-color-surface-container)] font-code text-sm">
+                  <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-surface-container)] font-code text-sm">
                     10 × 1 × Rp 300 = Rp 3.000
                   </div>
                 </M3ResponsiveDialog>

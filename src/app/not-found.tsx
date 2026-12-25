@@ -16,7 +16,7 @@ export default function NotFound() {
           initial={reduced ? { opacity: 1 } : { scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={m3Transition('spatialDefault', reduced)}
-          className="mx-auto w-16 h-16 rounded-l bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] flex items-center justify-center"
+          className="mx-auto w-16 h-16 rounded-2xl bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] flex items-center justify-center"
         >
           <WarningCircleDuotone className="w-8 h-8" aria-hidden={true} />
         </motion.div>
@@ -35,7 +35,7 @@ export default function NotFound() {
           <Link
             href="/"
             style={getM3LayerVars('primary')}
-            className="m3-control h-12 px-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized inline-flex items-center justify-center gap-space2"
+            className="m3-control h-12 px-6 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized inline-flex items-center justify-center gap-space2"
           >
             <M3StateLayer />
             <HouseDuotone className="w-5 h-5" aria-hidden={true} />

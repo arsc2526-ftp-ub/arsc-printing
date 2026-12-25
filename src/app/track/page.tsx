@@ -35,9 +35,9 @@ export default function TrackPage() {
         </p>
       </div>
 
-      <div className="p-space4 rounded-l bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap justify-between items-center gap-space3">
-        <p>{memberSignedIn ? 'Anda masuk sebagai anggota ARSC. Pesanan anggota langsung masuk antrean cetak; pembayaran tetap dicatat untuk verifikasi operator.' : 'Anggota ARSC dapat masuk untuk melihat riwayat dan status semua pesanan miliknya.'}</p>
-        {!memberSignedIn && <Link href="/member" className="font-semibold underline">Masuk anggota</Link>}
+      <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap justify-between items-center gap-space3">
+        <p>{memberSignedIn ? 'Kamu masuk sebagai anggota ARSC. Pesananmu langsung masuk antrean cetak, dan tagihannya tetap dicatat.' : 'Anggota ARSC dapat masuk untuk melihat semua pesanannya.'}</p>
+        {!memberSignedIn && <Link href="/member" className="font-semibold underline">Masuk sebagai anggota</Link>}
       </div>
 
       <form
@@ -58,7 +58,7 @@ export default function TrackPage() {
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder={COPY_PAGES.track.text004}
-              className="w-full h-14 pl-12 pr-4 rounded-t-xs bg-[var(--md-sys-color-surface-container-highest)] border-b border-[var(--md-sys-color-outline)] text-bodyLarge font-code focus:border-b-2 focus:border-[var(--md-sys-color-primary)] focus:outline-none"
+              className="w-full h-14 pl-12 pr-4 rounded-m bg-[var(--md-sys-color-surface-container-lowest)] border border-[var(--md-sys-color-outline)] text-bodyLarge font-code focus:border focus:border-[var(--md-sys-color-primary)] focus:outline-none"
             />
             <MagnifyingGlassDuotone className="w-5 h-5 text-[var(--md-sys-color-on-surface-variant)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           </div>
@@ -67,13 +67,13 @@ export default function TrackPage() {
         <M3Pressable
           type="submit"
           pair="primary"
-          className="h-12 px-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized w-full sm:w-auto"
+          className="h-12 px-6 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized w-full sm:w-auto"
         >
           {COPY_PAGES.track.text001}
         </M3Pressable>
       </form>
 
-      <div className="p-space4 rounded-l bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex items-start gap-space3 text-bodyMedium">
+      <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex items-start gap-space3 text-bodyMedium">
         <WarningCircleDuotone className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
         <p>{COPY_PAGES.success.text010}</p>
       </div>

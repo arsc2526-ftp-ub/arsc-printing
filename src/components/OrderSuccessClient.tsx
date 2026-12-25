@@ -36,7 +36,7 @@ function getOrderStatusCopy(status: string | null): { label: string; sentence: s
   if (status === 'queued') {
     return {
       label: 'Masuk antrean cetak',
-      sentence: 'Pesanan anggota langsung masuk antrean cetak. Pembayaran tetap dicatat untuk verifikasi operator.',
+      sentence: 'Pesanan anggota langsung masuk antrean cetak. Tagihannya tetap dicatat dan diperiksa petugas.',
     };
   }
   if (status && status in COPY_ORDER_STATUS) {
@@ -272,7 +272,7 @@ export default function OrderSuccessClient({
           pair="surface"
           disabled={refreshing}
           onClick={() => void fetchOrder(true)}
-          className="min-h-[44px] px-space4 rounded-full border border-[var(--md-sys-color-outline)] text-labelLarge flex items-center gap-space2 self-start shrink-0"
+          className="min-h-[44px] px-space4 rounded-m border border-[var(--md-sys-color-outline)] text-labelLarge flex items-center gap-space2 self-start shrink-0"
         >
           <ArrowClockwiseDuotone
             className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`}
@@ -285,7 +285,7 @@ export default function OrderSuccessClient({
       {refreshWarning && (
         <div
           role="status"
-          className="p-space3 px-space4 rounded-l bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)] flex flex-wrap items-center justify-between gap-space3 text-bodySmall"
+          className="p-space3 px-space4 rounded-2xl bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)] flex flex-wrap items-center justify-between gap-space3 text-bodySmall"
         >
           <span className="flex items-center gap-space2">
             <WarningCircleDuotone className="w-4 h-4 shrink-0 text-[var(--md-sys-color-primary)]" aria-hidden={true} />
@@ -352,13 +352,13 @@ export default function OrderSuccessClient({
       {(jobInfo || status === 'queued' || status === 'approved') &&
         !isCancelled &&
         status !== 'delivered' && (
-          <div className="p-space4 rounded-l bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] space-y-1">
+          <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] space-y-1">
             <p className="text-labelLarge-emphasized text-[var(--md-sys-color-on-surface)]">
               Status proses cetak: {jobInfo ? jobInfo.label : 'Masuk antrean cetak'}
             </p>
             <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)]">
               {jobStatus === 'ready' || (!jobStatus && (status === 'queued' || status === 'approved'))
-                ? 'Pesananmu sudah aman di antrean dan akan otomatis dicetak begitu perangkat sekretariat aktif.'
+                ? 'Pesananmu sudah aman di antrean dan akan otomatis dicetak begitu printer sekretariat menyala.'
                 : jobInfo?.sentence}
             </p>
           </div>
@@ -440,7 +440,7 @@ export default function OrderSuccessClient({
                 : '/track'
             }
             style={getM3LayerVars('primary')}
-            className="m3-control h-12 px-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized flex items-center justify-center"
+            className="m3-control h-12 px-6 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized flex items-center justify-center"
           >
             <M3StateLayer />
             <span>Lacak pesanan</span>
@@ -449,7 +449,7 @@ export default function OrderSuccessClient({
         <Link
           href="/order"
           style={getM3LayerVars('surface')}
-          className="m3-control h-12 px-6 rounded-full text-[var(--md-sys-color-primary)] text-labelLarge-emphasized flex items-center justify-center border border-[var(--md-sys-color-outline)]"
+          className="m3-control h-12 px-6 rounded-m text-[var(--md-sys-color-primary)] text-labelLarge-emphasized flex items-center justify-center border border-[var(--md-sys-color-outline)]"
         >
           <M3StateLayer />
           <span>Buat pesanan lain</span>

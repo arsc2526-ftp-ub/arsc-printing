@@ -1,5 +1,7 @@
 # ARSC Printing — Material 3 Expressive implementation specification
 
+> **Diperbarui 25 Desember 2026:** palet mengikuti arsc-home (`app/globals.css` di repo itu), sesuai keputusan pemilik bahwa desain arsc-home menjadi acuan semua situs ARSC. Tabel warna dan kontras di bawah sudah dihitung ulang. Uraian tentang palet Fidelity biru, huruf, dan sudut asimetris di dokumen ini adalah riwayat. Lihat DEC di `logs/DECISION_LOG.md`.
+
 Version 1.2 · 18 November 2026 · Stage 0 · Author: Atlas · Review gate: Soren.
 Status: specification ready for review; no redesigned UI has been implemented or visually accepted.
 Hallmark pre-emit self-review (document, not rendered UI): Philosophy 4 / Hierarchy 4 / Execution 4 / Specificity 5 / Restraint 4 / Variety 4.
@@ -38,43 +40,43 @@ Seed `#1E5AA8`, **SchemeFidelity**, actual MCU color spec **2021** (2025 request
 
 | Role | Light | Dark |
 |---|---|---|
-| background | `#F9F9FF` | `#111318` |
-| onBackground | `#191C21` | `#E1E2E9` |
-| surface | `#F9F9FF` | `#111318` |
-| surfaceDim | `#D9D9E1` | `#111318` |
-| surfaceBright | `#F9F9FF` | `#37393F` |
-| surfaceContainerLowest | `#FFFFFF` | `#0C0E13` |
-| surfaceContainerLow | `#F3F3FA` | `#191C21` |
-| surfaceContainer | `#EDEDF5` | `#1D2025` |
-| surfaceContainerHigh | `#E7E8EF` | `#282A2F` |
-| surfaceContainerHighest | `#E1E2E9` | `#33353A` |
-| onSurface | `#191C21` | `#E1E2E9` |
-| surfaceVariant | `#DEE2EF` | `#424751` |
-| onSurfaceVariant | `#424751` | `#C2C6D3` |
-| outline | `#737782` | `#8C919C` |
-| outlineVariant | `#C2C6D3` | `#424751` |
-| inverseSurface | `#2E3036` | `#E1E2E9` |
-| inverseOnSurface | `#F0F0F7` | `#2E3036` |
+| background | `#FEFCFB` | `#060B19` |
+| onBackground | `#0A1128` | `#F2F6FA` |
+| surface | `#FEFCFB` | `#060B19` |
+| surfaceDim | `#DFE8F0` | `#060B19` |
+| surfaceBright | `#FEFCFB` | `#1A3356` |
+| surfaceContainerLowest | `#FFFFFF` | `#050914` |
+| surfaceContainerLow | `#FFFFFF` | `#0A1428` |
+| surfaceContainer | `#F2F6FA` | `#0A1428` |
+| surfaceContainerHigh | `#EAF1F7` | `#0F2342` |
+| surfaceContainerHighest | `#E8F3F8` | `#0F2342` |
+| onSurface | `#0A1128` | `#F2F6FA` |
+| surfaceVariant | `#E8F3F8` | `#0F2342` |
+| onSurfaceVariant | `#475870` | `#9BB3CF` |
+| outline | `#6A7F97` | `#6482A6` |
+| outlineVariant | `#D5E2EE` | `#1A3356` |
+| inverseSurface | `#0A1128` | `#F2F6FA` |
+| inverseOnSurface | `#F2F6FA` | `#0A1128` |
 | shadow | `#000000` | `#000000` |
 | scrim | `#000000` | `#000000` |
-| surfaceTint | `#235EAC` | `#AAC7FF` |
-| primary | `#004287` | `#AAC7FF` |
-| onPrimary | `#FFFFFF` | `#002F64` |
-| primaryContainer | `#1E5AA8` | `#1E5AA8` |
-| onPrimaryContainer | `#BED4FF` | `#BED4FF` |
-| inversePrimary | `#AAC7FF` | `#235EAC` |
-| primaryFixed | `#D6E3FF` | `#D6E3FF` |
-| primaryFixedDim | `#AAC7FF` | `#AAC7FF` |
-| onPrimaryFixed | `#001B3E` | `#001B3E` |
-| onPrimaryFixedVariant | `#00458D` | `#00458D` |
-| secondary | `#4E5F7F` | `#B5C7EC` |
-| onSecondary | `#FFFFFF` | `#1F304E` |
-| secondaryContainer | `#C9DAFF` | `#364766` |
-| onSecondaryContainer | `#4E5F7F` | `#A4B6D9` |
-| secondaryFixed | `#D6E3FF` | `#D6E3FF` |
-| secondaryFixedDim | `#B5C7EC` | `#B5C7EC` |
-| onSecondaryFixed | `#071B38` | `#071B38` |
-| onSecondaryFixedVariant | `#364766` | `#364766` |
+| surfaceTint | `#034078` | `#4DB4D1` |
+| primary | `#034078` | `#4DB4D1` |
+| onPrimary | `#FEFCFB` | `#060B19` |
+| primaryContainer | `#DFF0F7` | `#133158` |
+| onPrimaryContainer | `#034078` | `#8AD6EA` |
+| inversePrimary | `#90D5E8` | `#034078` |
+| primaryFixed | `#DFF0F7` | `#DFF0F7` |
+| primaryFixedDim | `#90D5E8` | `#90D5E8` |
+| onPrimaryFixed | `#001F54` | `#001F54` |
+| onPrimaryFixedVariant | `#034078` | `#034078` |
+| secondary | `#0D6A85` | `#8AD6EA` |
+| onSecondary | `#FFFFFF` | `#060B19` |
+| secondaryContainer | `#E8F3F8` | `#0F2342` |
+| onSecondaryContainer | `#001F54` | `#D8EEF6` |
+| secondaryFixed | `#E8F3F8` | `#E8F3F8` |
+| secondaryFixedDim | `#90D5E8` | `#90D5E8` |
+| onSecondaryFixed | `#001F54` | `#001F54` |
+| onSecondaryFixedVariant | `#034078` | `#034078` |
 | tertiary | `#6E3300` | `#FFB688` |
 | onTertiary | `#FFFFFF` | `#512400` |
 | tertiaryContainer | `#924600` | `#924600` |
@@ -83,8 +85,8 @@ Seed `#1E5AA8`, **SchemeFidelity**, actual MCU color spec **2021** (2025 request
 | tertiaryFixedDim | `#FFB688` | `#FFB688` |
 | onTertiaryFixed | `#311300` | `#311300` |
 | onTertiaryFixedVariant | `#733600` | `#733600` |
-| error | `#BA1A1A` | `#FFB4AB` |
-| onError | `#FFFFFF` | `#690005` |
+| error | `#B42318` | `#F0645A` |
+| onError | `#FFFFFF` | `#060B19` |
 | errorContainer | `#FFDAD6` | `#93000A` |
 | onErrorContainer | `#93000A` | `#FFDAD6` |
 
@@ -129,17 +131,17 @@ Computed from generated sRGB values using WCAG relative luminance. These are tok
 
 | Pair | Light ratio | Dark ratio |
 |---|---:|---:|
-| onSurface/surface | 16.29:1 | 14.38:1 |
-| onSurfaceVariant/surfaceContainerHighest | 7.22:1 | 7.2:1 |
-| onPrimary/primary | 9.86:1 | 7.75:1 |
-| onPrimaryContainer/primaryContainer | 4.56:1 | 4.56:1 |
-| onSecondaryContainer/secondaryContainer | 4.58:1 | 4.57:1 |
+| onSurface/surface | 18.27:1 | 18.08:1 |
+| onSurfaceVariant/surfaceContainerHighest | 6.42:1 | 7.27:1 |
+| onPrimary/primary | 10.22:1 | 8.19:1 |
+| onPrimaryContainer/primaryContainer | 8.93:1 | 8.01:1 |
+| onSecondaryContainer/secondaryContainer | 14.05:1 | 13.05:1 |
 | onTertiaryContainer/tertiaryContainer | 4.54:1 | 4.54:1 |
-| onError/error | 6.46:1 | 7.72:1 |
+| onError/error | 6.57:1 | 6.24:1 |
 | onErrorContainer/errorContainer | 7.24:1 | 7.24:1 |
-| inverseOnSurface/inverseSurface | 11.63:1 | 10.21:1 |
-| outline/surface | 4.27:1 | 5.88:1 |
-| primary/surface | 9.4:1 | 10.9:1 |
+| inverseOnSurface/inverseSurface | 17.21:1 | 17.21:1 |
+| outline/surface | 4.03:1 | 4.94:1 |
+| primary/surface | 10.22:1 | 8.19:1 |
 
 #### Interaction-state measurements and mandatory overrides
 
@@ -147,28 +149,28 @@ The following measures all 22 base pairs again in enabled, hover, focus, pressed
 
 | Theme / pair | Enabled | Hover | Focus | Pressed | Dragged | Layer alpha H/F/P/D |
 |---|---:|---:|---:|---:|---:|---|
-| light onSurface/surface | 16.29 | 13.87 | 13.36 | 13.36 | 11.77 | 8%/10%/10%/16% |
-| light onSurfaceVariant/surfaceContainerHighest | 7.22 | 6.42 | 6.19 | 6.19 | 5.65 | 8%/10%/10%/16% |
-| light onPrimary/primary | 9.86 | 8.03 | 7.60 | 7.60 | 6.49 | 8%/10%/10%/16% |
-| light onPrimaryContainer/primaryContainer | 4.56 | 4.56 | 4.56 | 4.56 | 4.56 | 0%/0%/0%/0% |
-| light onSecondaryContainer/secondaryContainer | 4.58 | 4.58 | 4.58 | 4.58 | 4.58 | 0%/0%/0%/0% |
+| light onSurface/surface | 18.27 | 15.47 | 14.81 | 14.81 | 12.95 | 8%/10%/10%/16% |
+| light onSurfaceVariant/surfaceContainerHighest | 6.42 | 5.74 | 5.57 | 5.57 | 5.10 | 8%/10%/10%/16% |
+| light onPrimary/primary | 10.22 | 8.28 | 7.84 | 7.84 | 6.64 | 8%/10%/10%/16% |
+| light onPrimaryContainer/primaryContainer | 8.93 | 7.82 | 7.55 | 7.55 | 6.79 | 8%/10%/10%/16% |
+| light onSecondaryContainer/secondaryContainer | 14.05 | 12.03 | 11.55 | 11.55 | 10.19 | 8%/10%/10%/16% |
 | light onTertiaryContainer/tertiaryContainer | 4.54 | 4.54 | 4.54 | 4.54 | 4.54 | 0%/0%/0%/0% |
-| light onError/error | 6.46 | 5.77 | 5.60 | 5.60 | 5.05 | 8%/10%/10%/16% |
-| light onErrorContainer/errorContainer | 7.24 | 6.28 | 6.02 | 6.02 | 5.38 | 8%/10%/10%/16% |
-| light inverseOnSurface/inverseSurface | 11.63 | 9.25 | 8.72 | 8.72 | 7.22 | 8%/10%/10%/16% |
-| light outline/surface | 4.27 | 3.90 | 3.81 | 3.81 | 3.54 | 8%/10%/10%/16% |
-| light primary/surface | 9.40 | 8.18 | 7.93 | 7.93 | 7.12 | 8%/10%/10%/16% |
-| dark onSurface/surface | 14.38 | 12.02 | 11.42 | 11.42 | 9.64 | 8%/10%/10%/16% |
-| dark onSurfaceVariant/surfaceContainerHighest | 7.20 | 6.01 | 5.73 | 5.73 | 5.03 | 8%/10%/10%/16% |
-| dark onPrimary/primary | 7.75 | 6.80 | 6.58 | 6.58 | 5.94 | 8%/10%/10%/16% |
-| dark onPrimaryContainer/primaryContainer | 4.56 | 4.56 | 4.56 | 4.56 | 4.56 | 0%/0%/0%/0% |
-| dark onSecondaryContainer/secondaryContainer | 4.57 | 4.57 | 4.57 | 4.57 | 4.57 | 0%/0%/0%/0% |
+| light onError/error | 6.57 | 5.79 | 5.60 | 5.60 | 5.01 | 8%/10%/10%/16% |
+| light onErrorContainer/errorContainer | 7.24 | 6.26 | 6.03 | 6.03 | 5.38 | 8%/10%/10%/16% |
+| light inverseOnSurface/inverseSurface | 17.21 | 14.28 | 13.48 | 13.48 | 11.11 | 8%/10%/10%/16% |
+| light outline/surface | 4.03 | 3.68 | 3.60 | 3.60 | 3.36 | 8%/10%/10%/16% |
+| light primary/surface | 10.22 | 8.90 | 8.58 | 8.58 | 7.69 | 8%/10%/10%/16% |
+| dark onSurface/surface | 18.08 | 15.35 | 14.54 | 14.54 | 12.04 | 8%/10%/10%/16% |
+| dark onSurfaceVariant/surfaceContainerHighest | 7.27 | 6.28 | 6.03 | 6.03 | 5.33 | 8%/10%/10%/16% |
+| dark onPrimary/primary | 8.19 | 7.05 | 6.78 | 6.78 | 6.02 | 8%/10%/10%/16% |
+| dark onPrimaryContainer/primaryContainer | 8.01 | 6.69 | 6.38 | 6.38 | 5.53 | 8%/10%/10%/16% |
+| dark onSecondaryContainer/secondaryContainer | 13.05 | 10.57 | 9.98 | 9.98 | 8.32 | 8%/10%/10%/16% |
 | dark onTertiaryContainer/tertiaryContainer | 4.54 | 4.54 | 4.54 | 4.54 | 4.54 | 0%/0%/0%/0% |
-| dark onError/error | 7.72 | 6.71 | 6.45 | 6.45 | 5.76 | 8%/10%/10%/16% |
-| dark onErrorContainer/errorContainer | 7.24 | 6.48 | 6.28 | 6.28 | 5.69 | 8%/10%/10%/16% |
-| dark inverseOnSurface/inverseSurface | 10.21 | 8.92 | 8.58 | 8.58 | 7.72 | 8%/10%/10%/16% |
-| dark outline/surface | 5.88 | 5.33 | 5.17 | 5.17 | 4.72 | 8%/10%/10%/16% |
-| dark primary/surface | 10.90 | 9.46 | 9.01 | 9.01 | 7.78 | 8%/10%/10%/16% |
+| dark onError/error | 6.24 | 5.40 | 5.20 | 5.20 | 4.64 | 8%/10%/10%/16% |
+| dark onErrorContainer/errorContainer | 7.24 | 6.49 | 6.29 | 6.29 | 5.69 | 8%/10%/10%/16% |
+| dark inverseOnSurface/inverseSurface | 17.21 | 14.59 | 13.97 | 13.97 | 12.23 | 8%/10%/10%/16% |
+| dark outline/surface | 4.94 | 4.61 | 4.51 | 4.51 | 4.19 | 8%/10%/10%/16% |
+| dark primary/surface | 8.19 | 7.43 | 7.20 | 7.20 | 6.46 | 8%/10%/10%/16% |
 
 Explicit status-role measurements (same compositing model; layers8/10/10/16% all pass):
 

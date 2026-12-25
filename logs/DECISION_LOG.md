@@ -1,4 +1,18 @@
 ﻿# Decision Log (Architecture Decision Records)
+### [DEC-032] Tampilan Mengikuti arsc-home, Pratinjau per Lembar, Anggota Dikelola dari Admin
+- **Tanggal**: 2026-12-25
+- **Status**: Diterima; di kode, belum dirilis. SQL `202612250001` belum dijalankan di mana pun.
+- **Konteks**: Owner menetapkan desain arsc-home sebagai acuan semua situs ARSC dan meminta Printing siap diserahkan ke pengurus berikutnya tanpa programmer. Pratinjau lama menampilkan PDF mentah, sehingga hasil 2 dan 4 halaman per lembar tidak terlihat sebelum dicetak. Menambah anggota atau petugas masih harus lewat SQL.
+- **Keputusan**:
+  - Palet, huruf, dan sudut mengikuti arsc-home. Kontrak token tetap di `docs/M3_SPEC.md`, jadi pemeriksa token masih berlaku.
+  - Pratinjau menggambar lembar yang akan keluar dari printer (`src/lib/sheet-layout.ts`). Susunannya mengikuti kode sumber libcupsfilters 2.1.1; belum diukur di kertas. "Arah halaman dokumen" terisi dari PDF.
+  - Tab Anggota di `/admin` memakai dua fungsi SQL baru yang hanya bisa dipanggil server dan mengecek peran petugas sendiri. Petugas tidak bisa mencabut aksesnya sendiri.
+  - `src/middleware.ts` menjadi `src/proxy.ts` dan hanya berjalan di `/admin`. Akun tanpa akses diarahkan ke halaman masuk dengan alasan, bukan teks JSON.
+  - 47 file mati, 37 paket, dan lima skrip uji lama dihapus. Next.js naik ke 16.5.3 karena versi lama punya celah kritis.
+  - `@playwright/test` ditambahkan sebagai alat uji. Tes peramban memakai simulasi Supabase yang sama dengan `member-order-sim.test.ts` (`supabase/tests/sim.ts`).
+- **Alternatif yang ditolak**: menyimpan daftar anggota di Printing sendiri (akun tetap satu, milik Halo PSDM); mengirim undangan email dari Printing (belum perlu, orangnya sudah harus punya akun ARSC).
+- **Dampak**: `src/`, `docs/sql/202612250001_admin_access*.sql`, `e2e/`, `supabase/tests/`, `.github/workflows/ci.yml`, `MULAI_DI_SINI/`.
+
 ### [DEC-031] Tarif Rp 300/Rp 500, Ukuran Asli untuk 1-up, Keanggotaan dari Server, dan Simulasi PGlite
 - **Date**: 2026-12-24
 - **Status**: Implemented; deployed to production 2026-12-24 (`fd71333`). Physical margin check waits for `arsc-t530`. The account-deletion SQL is Proposed.

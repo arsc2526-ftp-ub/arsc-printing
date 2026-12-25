@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { COPY_PAGES } from '@/lib/copy';
 import { createClient } from '@/lib/supabase/client';
@@ -22,13 +22,20 @@ export default function AdminLogin() {
     password: '',
   });
 
+  // Set by src/proxy.ts when a signed-in visitor cannot open the admin pages.
+  useEffect(() => {
+    const reason = new URLSearchParams(window.location.search).get('alasan');
+    if (reason === 'bukan-petugas') setError('Akun ini bukan akun petugas. Masuk dengan akun petugas, atau minta petugas lain memberimu akses.');
+    if (reason === 'gangguan') setError('Layanan sedang tidak dapat dihubungi. Coba lagi sebentar.');
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
     if (!isSupabaseConfigured()) {
-      setError('Konfigurasi autentikasi belum tersedia.');
+      setError('Layanan masuk belum siap. Hubungi pengelola.');
       setLoading(false);
       return;
     }
@@ -47,7 +54,11 @@ export default function AdminLogin() {
         router.refresh();
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal masuk ke portal admin.');
+      setError(
+        err instanceof Error && /invalid login/i.test(err.message)
+          ? 'Email atau kata sandi tidak cocok.'
+          : 'Belum bisa masuk. Periksa koneksi, lalu coba lagi.',
+      );
     } finally {
       setLoading(false);
     }
@@ -71,7 +82,7 @@ export default function AdminLogin() {
         <form onSubmit={handleSubmit} className="space-y-space4">
           <div>
             <label htmlFor="email" className="block text-labelLarge mb-space2">
-              Alamat Email Operator
+              Email
             </label>
             <div className="relative">
               <input
@@ -81,7 +92,7 @@ export default function AdminLogin() {
                 autoComplete="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="petugas@arsc.ub.ac.id"
+                placeholder="nama@student.ub.ac.id"
                 className="w-full h-12 pl-10 pr-3 text-bodyMedium rounded-m border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)]"
               />
               <UserCircleDuotone
@@ -93,7 +104,7 @@ export default function AdminLogin() {
 
           <div>
             <label htmlFor="password" className="block text-labelLarge mb-space2">
-              Kata Sandi
+              Kata sandi
             </label>
             <input
               id="password"
@@ -121,9 +132,9 @@ export default function AdminLogin() {
             type="submit"
             pair="primary"
             disabled={loading}
-            className="w-full min-h-12 rounded-full text-labelLarge-emphasized bg-[var(--md-sys-color-primary)] hover:opacity-90 text-[var(--md-sys-color-on-primary)] shadow-elevation-1"
+            className="w-full min-h-12 rounded-m text-labelLarge-emphasized bg-[var(--md-sys-color-primary)] hover:opacity-90 text-[var(--md-sys-color-on-primary)] shadow-elevation-1"
           >
-            {loading ? 'Memverifikasi…' : 'Masuk ke Dashboard'}
+            {loading ? 'Memeriksa…' : 'Masuk'}
           </M3Pressable>
         </form>
       </div>

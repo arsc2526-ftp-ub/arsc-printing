@@ -7,64 +7,12 @@ import {createHash,randomBytes,randomUUID} from 'node:crypto'
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
-import {PGlite} from '@electric-sql/pglite'
 import {PDFDocument} from 'pdf-lib'
+import {createSim,emailOf} from './sim'
 
 const SUPABASE='http://127.0.0.1:54399',APP='http://127.0.0.1:3000'
 const env:Record<string,string>={ARSC_LOCAL_MODE:'true',ARSC_LOCAL_SUPABASE_URL:SUPABASE,ARSC_LOCAL_SUPABASE_SERVICE_ROLE_KEY:'synthetic-service-key',
  ARSC_DB_SCHEMA:'arsc_printing',ARSC_STORAGE_BUCKET:'arsc_printing_documents',ARSC_LOCAL_CAPABILITY_SECRET:randomBytes(32).toString('hex')}
-
-const ident=(name:string)=>{assert.match(name,/^[a-z_][a-z0-9_]*$/);return `"${name}"`}
-type Filter=[column:string,op:string,value:string]
-
-/** The small PostgREST subset the app uses: eq/in filters, one embedded table, insert, update and RPC. */
-async function rest(db:PGlite,url:URL,method:string,headers:Headers,body:string|undefined){
- const reply=(rows:unknown[])=>{
-  if(!headers.get('accept')?.includes('vnd.pgrst.object'))return Response.json(rows)
-  return rows.length===1?Response.json(rows[0]):Response.json({code:'PGRST116',message:'0 or many rows'},{status:406})
- }
- const name=url.pathname.replace('/rest/v1/','')
- try{
-  if(name.startsWith('rpc/')){
-   const args=JSON.parse(body||'{}') as Record<string,unknown>,keys=Object.keys(args)
-   const {rows}=await db.query<{result:unknown}>(`select arsc_printing.${ident(name.slice(4))}(${keys.map((k,i)=>`${ident(k)} => $${i+1}`).join(',')}) as result`,
-    keys.map(k=>args[k]))
-   return Response.json(rows[0].result)
-  }
-  const params:unknown[]=[]
-  const condition=(alias:string,[column,op,value]:Filter)=>{
-   if(op==='eq'){params.push(value);return `${alias}.${ident(column)}::text = $${params.length}`}
-   assert.equal(op,'in');params.push(value.slice(1,-1).split(',').map(v=>v.replace(/^"|"$/g,'')));return `${alias}.${ident(column)}::text = any($${params.length}::text[])`
-  }
-  const filters=[...url.searchParams].filter(([k])=>!['select','order','limit','columns','offset'].includes(k)).map(([k,v]):Filter=>[k,v.slice(0,v.indexOf('.')),v.slice(v.indexOf('.')+1)])
-  const own=filters.filter(([k])=>!k.includes('.')),nested=filters.filter(([k])=>k.includes('.')).map(([k,o,v]):Filter=>[k.split('.')[1],o,v])
-  const select=(url.searchParams.get('select')??'*').replace(/\s/g,'')
-  const embed=/(\w+)(!inner)?\(([^)]*)\)/.exec(select)
-  const columns=select.replace(/,?\w+(!inner)?\([^)]*\)/,'').split(',').filter(Boolean)
-  const project=(alias:string)=>{
-   const parts=columns.map(c=>c==='*'?`${alias}.*`:`${alias}.${ident(c)}`)
-   if(embed)parts.push(`(select coalesce(json_agg(json_build_object(${embed[3].split(',').map(c=>`'${c}',j.${ident(c)}`).join(',')})),'[]') from arsc_printing.${ident(embed[1])} j where j.order_id=${alias}.id) as ${ident(embed[1])}`)
-   return parts.join(',')
-  }
-  const table=`arsc_printing.${ident(name)}`
-  if(method==='POST'){
-   const row=JSON.parse(body!) as Record<string,unknown>,keys=Object.keys(row)
-   params.push(...keys.map(k=>row[k]))
-   return reply((await db.query(`insert into ${table} as t (${keys.map(ident).join(',')}) values (${keys.map((_,i)=>`$${i+1}`).join(',')}) returning ${project('t')}`,params)).rows)
-  }
-  if(method==='PATCH'){
-   const row=JSON.parse(body!) as Record<string,unknown>
-   const set=Object.keys(row).map(k=>{params.push(row[k]);return `${ident(k)}=$${params.length}`}).join(',')
-   return reply((await db.query(`update ${table} as t set ${set} where ${own.map(f=>condition('t',f)).join(' and ')} returning ${project('t')}`,params)).rows)
-  }
-  const where=own.map(f=>condition('t',f))
-  if(embed?.[2])where.push(`exists(select 1 from arsc_printing.${ident(embed[1])} j where j.order_id=t.id${nested.map(f=>' and '+condition('j',f)).join('')})`)
-  return reply((await db.query(`select ${project('t')} from ${table} t${where.length?' where '+where.join(' and '):''}`,params)).rows)
- }catch(error){
-  const e=error as {message:string;code?:string}
-  return Response.json({code:e.code??'XX000',message:e.message},{status:400})
- }
-}
 
 async function a4Pdf(pages:number){
  const doc=await PDFDocument.create()
@@ -76,23 +24,10 @@ test('member order prints without approval; guest and unregistered accounts do n
  const saved=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]])),realFetch=globalThis.fetch
  Object.assign(process.env,env)
  const dir=mkdtempSync(path.join(tmpdir(),'arsc-member-sim-'))
- const db=await PGlite.create()
+ const {db,people,handle}=await createSim()
  try{
-  await db.exec(`create role anon; create role authenticated; create role service_role;
-   create schema auth; create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
-   create function auth.uid() returns uuid language sql as 'select null::uuid';
-   create schema storage; create table storage.buckets(id text primary key,name text,public boolean);`)
-  for(const file of ['202611260001_cloud_printing_namespace_bootstrap','202611300001_member_direct_print','202611300002_member_admin_deliver','202612140001_printing_audit_fixes','202612240001_account_deletion_fk'])
-   await db.exec(readFileSync(`docs/sql/${file}.sql`,'utf8').replace(/^\uFEFF/,''))
-
-  const people={member:randomUUID(),otherMember:randomUUID(),outsider:randomUUID(),admin:randomUUID()}
-  for(const [name,id] of Object.entries(people))await db.query('insert into auth.users values($1,$2,now())',[id,`${name}@synthetic.invalid`])
-  await db.query("insert into arsc_printing.user_roles(user_id,role) values($1,'admin')",[people.admin])
-  for(const id of [people.member,people.otherMember])await db.query("insert into arsc_printing.member_memberships(user_id,status,verified_by,verified_at) values($1,'verified',$2,now())",[id,people.admin])
-
-  const files=new Map<string,Uint8Array>()
   const routes={orders:await import('../../src/app/api/orders/route'),upload:await import('../../src/app/api/upload/route'),mine:await import('../../src/app/api/member/orders/route'),
-   queue:await import('../../src/app/api/queue/route'),action:await import('../../src/app/api/admin/orders/[id]/action/route'),claim:await import('../../src/app/api/worker/claim/route'),
+   queue:await import('../../src/app/api/queue/route'),action:await import('../../src/app/api/admin/orders/[id]/action/route'),members:await import('../../src/app/api/admin/members/route'),claim:await import('../../src/app/api/worker/claim/route'),
    document:await import('../../src/app/api/worker/jobs/[id]/document/route'),events:await import('../../src/app/api/worker/jobs/[id]/events/route')}
   globalThis.fetch=(async(input:string|URL|Request,init?:RequestInit)=>{
    const request=new Request(input,init),url=new URL(request.url),p=url.pathname
@@ -103,19 +38,7 @@ test('member order prints without approval; guest and unregistered accounts do n
     if(p.endsWith('/events'))return routes.events.POST(request,context)
    }
    assert.equal(url.origin,SUPABASE,'simulation must never reach a real host')
-   if(p==='/auth/v1/user'){
-    const id=request.headers.get('authorization')?.slice(7)
-    const {rows}=await db.query('select id,email,email_confirmed_at from auth.users where id::text=$1',[id])
-    return rows.length?Response.json(rows[0]):Response.json({message:'invalid'},{status:401})
-   }
-   if(p.startsWith('/rest/v1/'))return rest(db,url,request.method,request.headers,request.method==='GET'?undefined:await request.text())
-   const object=p.replace(/^\/storage\/v1\/object\/(sign\/)?/,'')
-   if(p.startsWith('/storage/v1/object/sign/')){
-    if(request.method==='POST')return Response.json({signedURL:`/object/sign/${object}?token=synthetic`})
-    return new Response(Buffer.from(files.get(object)!),{headers:{'content-type':'application/pdf'}})
-   }
-   assert.equal(request.method,'POST');files.set(object,new Uint8Array(await request.arrayBuffer()))
-   return Response.json({Key:object})
+   return handle(request)
   }) as typeof fetch
 
   const bearer=(id:string)=>({Authorization:`Bearer ${id}`})
@@ -187,6 +110,20 @@ test('member order prints without approval; guest and unregistered accounts do n
   // Members may collect first and settle later.
   await act(handout.id,{action:'deliver'});await act(handout.id,{action:'verify_payment'})
   assert.deepEqual(await state(handout.id),{status:'delivered',payment_status:'verified',amount_due:600,job:'backend_completed'})
+
+  // An admin manages access without SQL; emails without an ARSC login are reported back.
+  const access=async(by:string,body:object)=>routes.members.POST(new Request(APP+'/api/admin/members',{method:'POST',headers:{Origin:APP,'Content-Type':'application/json',...bearer(by)},body:JSON.stringify(body)}))
+  assert.equal((await access(people.member,{emails:[emailOf('outsider')],kind:'member',enabled:true})).status,403)
+  assert.deepEqual(await (await access(people.admin,{emails:[emailOf('outsider').toUpperCase(),'belum-daftar@contoh.test'],kind:'member',enabled:true})).json(),{changed:1,missing:['belum-daftar@contoh.test']})
+  assert.equal((await create({},bearer(people.outsider))).status,201)
+  await access(people.admin,{emails:[emailOf('outsider')],kind:'member',enabled:false})
+  assert.equal((await create({},bearer(people.outsider))).status,403)
+  const own=await access(people.admin,{emails:[emailOf('admin')],kind:'admin',enabled:false})
+  assert.equal(own.status,409);assert.equal((await own.json()).error.code,'SELF_REMOVAL')
+  assert.equal((await access(people.admin,{emails:[emailOf('otherMember')],kind:'admin',enabled:true})).status,200)
+  const list=(await (await routes.members.GET(new Request(APP+'/api/admin/members',{headers:bearer(people.otherMember)}))).json()).items as {email:string;member:boolean;admin:boolean;self:boolean}[]
+  assert.deepEqual(list.filter(x=>x.admin).map(x=>[x.email,x.self]),[[emailOf('otherMember'),true],[emailOf('admin'),false]])
+  assert.equal(list.find(x=>x.email===emailOf('outsider'))?.member,false)
 
   // Halo's account deletion removes the shared login; roles go with it and the order record stays.
   await db.query("insert into arsc_printing.user_roles(user_id,role) values($1,'customer')",[people.member])

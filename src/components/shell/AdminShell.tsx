@@ -9,13 +9,14 @@ import {
   PrinterDuotone,
   ListDuotone,
   SignOutDuotone,
+  UserCircleDuotone,
   XCircleDuotone,
 } from '@/components/icons';
 import { M3Pressable, m3Toast } from '@/components/m3';
 import { COPY_TOASTS } from '@/lib/copy';
 import { createClient } from '@/lib/supabase/client';
 
-export type AdminTab = 'orders' | 'summary' | 'workers';
+export type AdminTab = 'orders' | 'summary' | 'workers' | 'members';
 
 const ADMIN_SECTIONS: ReadonlyArray<{
   tab: AdminTab;
@@ -24,7 +25,8 @@ const ADMIN_SECTIONS: ReadonlyArray<{
 }> = [
   { tab: 'orders', label: 'Pesanan', icon: FileTextDuotone },
   { tab: 'summary', label: 'Rekap', icon: ReceiptDuotone },
-  { tab: 'workers', label: 'Perangkat', icon: PrinterDuotone },
+  { tab: 'workers', label: 'Printer', icon: PrinterDuotone },
+  { tab: 'members', label: 'Anggota', icon: UserCircleDuotone },
 ];
 
 interface AdminTabContextValue {
@@ -44,15 +46,8 @@ export function useAdminTab() {
 function resolveTabFromLocation(): AdminTab {
   if (typeof window === 'undefined') return 'orders';
   const params = new URLSearchParams(window.location.search);
-  const queryTab = params.get('tab');
-  if (queryTab === 'orders' || queryTab === 'summary' || queryTab === 'workers') {
-    return queryTab;
-  }
-  const hash = window.location.hash.replace('#', '');
-  if (hash === 'orders' || hash === 'summary' || hash === 'workers') {
-    return hash;
-  }
-  return 'orders';
+  const wanted = params.get('tab') ?? window.location.hash.replace('#', '');
+  return ADMIN_SECTIONS.find((section) => section.tab === wanted)?.tab ?? 'orders';
 }
 
 export interface AdminShellProps {
@@ -160,10 +155,10 @@ export function AdminShell({ children, onLogout }: AdminShellProps) {
                   pair="surface"
                   data-testid="admin-drawer-trigger"
                   aria-label="Buka menu petugas"
-                  className="min-h-[48px] px-space3 rounded-full flex items-center gap-space2 text-labelLarge"
+                  className="min-h-[48px] px-space3 rounded-m flex items-center gap-space2 text-labelLarge"
                 >
                   <ListDuotone className="w-6 h-6" aria-hidden={true} />
-                  <span>Menu petugas</span>
+                  <span className="sr-only md:not-sr-only">Menu petugas</span>
                 </M3Pressable>
               </DialogPrimitive.Trigger>
               <DialogPrimitive.Portal>
@@ -201,7 +196,7 @@ export function AdminShell({ children, onLogout }: AdminShellProps) {
                               setDrawerOpen(false);
                             }}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`min-h-[48px] px-space4 rounded-full flex items-center gap-space3 text-labelLarge text-left transition-colors ${
+                            className={`min-h-[48px] px-space4 rounded-m flex items-center gap-space3 text-labelLarge text-left transition-colors ${
                               isActive
                                 ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-bold'
                                 : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/8'
@@ -223,7 +218,7 @@ export function AdminShell({ children, onLogout }: AdminShellProps) {
                       setDrawerOpen(false);
                       void handleLogout();
                     }}
-                    className="min-h-[48px] px-space4 rounded-full flex items-center gap-space3 text-labelLarge"
+                    className="min-h-[48px] px-space4 rounded-m flex items-center gap-space3 text-labelLarge"
                   >
                     <SignOutDuotone className="w-6 h-6" aria-hidden={true} />
                     <span>{signingOut ? 'Keluar…' : 'Keluar'}</span>
@@ -237,10 +232,10 @@ export function AdminShell({ children, onLogout }: AdminShellProps) {
               pair="surface"
               data-testid="admin-drawer-trigger"
               aria-label="Buka menu petugas"
-              className="min-h-[48px] px-space3 rounded-full flex items-center gap-space2 text-labelLarge"
+              className="min-h-[48px] px-space3 rounded-m flex items-center gap-space2 text-labelLarge"
             >
               <ListDuotone className="w-6 h-6" aria-hidden={true} />
-              <span>Menu petugas</span>
+              <span className="sr-only md:not-sr-only">Menu petugas</span>
             </M3Pressable>
           )}
 

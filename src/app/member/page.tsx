@@ -223,7 +223,7 @@ export default function MemberPage() {
       </header>
 
       {!client && (
-        <div role="status" className="p-space4 rounded-l bg-[var(--md-sys-color-surface-container)] text-bodyMedium">
+        <div role="status" className="p-space4 rounded-2xl bg-[var(--md-sys-color-surface-container)] text-bodyMedium">
           Layanan akun tidak tersedia pada mode ini.
         </div>
       )}
@@ -264,7 +264,7 @@ export default function MemberPage() {
             disabled={busy}
             type="submit"
             pair="primary"
-            className="w-full min-h-12 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized flex items-center justify-center gap-space2"
+            className="w-full min-h-12 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized flex items-center justify-center gap-space2"
           >
             <UserCircleDuotone className="w-5 h-5" aria-hidden={true} />
             {busy ? 'Memeriksa…' : 'Masuk sebagai anggota'}
@@ -274,7 +274,7 @@ export default function MemberPage() {
 
       {userEmail && (
         <section className="space-y-space4">
-          <div className="flex flex-wrap justify-between items-center gap-space3 p-space4 rounded-l bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
+          <div className="flex flex-wrap justify-between items-center gap-space3 p-space4 rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
             <p className="text-bodyMedium">
               Masuk sebagai <strong>{userEmail}</strong>
             </p>
@@ -284,7 +284,7 @@ export default function MemberPage() {
                 pair="surface"
                 disabled={refreshingOrders}
                 onClick={() => client && void loadOrders(client, true)}
-                className="min-h-10 px-space4 rounded-full flex items-center gap-space2"
+                className="min-h-10 px-space4 rounded-m flex items-center gap-space2"
               >
                 <ArrowClockwiseDuotone
                   className={`w-4 h-4 ${refreshingOrders ? 'animate-spin' : ''}`}
@@ -296,7 +296,7 @@ export default function MemberPage() {
                 type="button"
                 pair="surface"
                 onClick={signOut}
-                className="min-h-10 px-space4 rounded-full flex items-center gap-space2"
+                className="min-h-10 px-space4 rounded-m flex items-center gap-space2"
               >
                 <SignOutDuotone className="w-5 h-5" aria-hidden={true} />
                 Keluar
@@ -304,14 +304,14 @@ export default function MemberPage() {
             </div>
           </div>
 
-          <div className="p-space4 rounded-l bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium">
-            Pesanan anggota langsung masuk antrean cetak tanpa menunggu persetujuan operator. Status pembayaran tetap dicatat untuk verifikasi operator.
+          <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium">
+            Pesanan anggota langsung masuk antrean cetak. Tagihannya tetap dicatat dan diperiksa petugas.
           </div>
 
           {refreshWarning && (
             <div
               role="status"
-              className="p-space3 px-space4 rounded-l bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)] flex flex-wrap items-center justify-between gap-space3 text-bodySmall"
+              className="p-space3 px-space4 rounded-2xl bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)] flex flex-wrap items-center justify-between gap-space3 text-bodySmall"
             >
               <span className="flex items-center gap-space2">
                 <WarningCircleDuotone className="w-4 h-4 shrink-0 text-[var(--md-sys-color-primary)]" aria-hidden={true} />
@@ -374,14 +374,14 @@ export default function MemberPage() {
                           ? 'Terverifikasi'
                           : order.payment_status === 'rejected'
                             ? 'Ditolak'
-                            : 'Menunggu verifikasi operator'}
+                            : 'Menunggu diperiksa petugas'}
                       </strong>
                     </p>
                     {(order.print_jobs?.[0]?.status === 'ready' ||
                       (!order.print_jobs?.[0]?.status &&
                         (order.status === 'queued' || order.status === 'approved'))) && (
                       <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)]">
-                        Pesanan aman di antrean dan akan otomatis dicetak begitu perangkat sekretariat aktif.
+                        Pesanan aman di antrean dan akan otomatis dicetak begitu printer sekretariat menyala.
                       </p>
                     )}
                   </div>

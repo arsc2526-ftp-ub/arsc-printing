@@ -20,14 +20,14 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="text-labelLarge-emphasized text-[var(--md-sys-color-on-surface)]">Lokasi &amp; Layanan</p>
+          <p className="text-labelLarge-emphasized text-[var(--md-sys-color-on-surface)]">Lokasi dan jam</p>
           <p className="text-bodySmall mt-space1">{COPY_UI.locationLabel}</p>
           <p className="text-bodySmall mt-space1">{COPY_UI.serviceHours}</p>
         </div>
 
         <div>
-          <p className="text-labelLarge-emphasized text-[var(--md-sys-color-on-surface)]">Tarif &amp; Kontak</p>
-          <p className="text-bodySmall font-code mt-space1">{COPY_HOME.tariffBwLabel} {COPY_HOME.tariffBwValue} · {COPY_HOME.tariffColorLabel} {COPY_HOME.tariffColorValue}</p>
+          <p className="text-labelLarge-emphasized text-[var(--md-sys-color-on-surface)]">Tarif dan kontak</p>
+          <p className="text-bodySmall font-code mt-space1">{COPY_HOME.tariffBwLabel} {COPY_HOME.tariffBwValue} · {COPY_HOME.tariffColorLabel} {COPY_HOME.tariffColorValue} per lembar</p>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-space1 text-bodySmall">
             <a
               href={COPY_UI.contactWhatsapp}

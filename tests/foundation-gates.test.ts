@@ -2,6 +2,7 @@
 import { test, expect } from 'bun:test';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // These tests exercise the executable gate, not a duplicated blacklist.
@@ -12,7 +13,7 @@ const mutations = [
   ['missing required approval notification', (s: string) => s.replace(/ {2}approve: 'Pesanan disetujui dan masuk antrean cetak.',\r?\n/, '')],
 ] as const;
 for (const [name, mutate] of mutations) test(`copy gate rejects ${name} (exit 1)`, () => {
-  const dir = mkdtempSync('E:/OpenBot/tmp/copy-mutation-');
+  const dir = mkdtempSync(join(tmpdir(), 'copy-mutation-'));
   try {
     const file = join(dir, 'copy.ts');
     writeFileSync(file, mutate(original));
@@ -27,9 +28,9 @@ test('copy gate accepts reviewed registry', () => {
 });
 for (const [name, mutate] of [
   ['wrong alias', (s: string) => s.replace(/--popover:[^;]+;/, '--popover: 0 0% 0%;')],
-  ['wrong alpha override', (s: string) => s.replace('--m3-layer-primary-container-hover: 0;', '--m3-layer-primary-container-hover: 0.08;')],
+  ['wrong alpha override', (s: string) => s.replace('--m3-layer-primary-container-hover: 0.08;', '--m3-layer-primary-container-hover: 0.5;')],
 ] as const) test(`token gate rejects ${name}`, () => {
-  const dir = mkdtempSync('E:/OpenBot/tmp/token-mutation-');
+  const dir = mkdtempSync(join(tmpdir(), 'token-mutation-'));
   try {
     const file = join(dir, 'globals.css');
     writeFileSync(file, mutate(readFileSync('src/app/globals.css', 'utf8')));

@@ -56,3 +56,7 @@ worker-receipts/
 
 # Supabase CLI temp metadata (never commit)
 supabase/.temp/
+
+# Playwright
+test-results/
+playwright-report/

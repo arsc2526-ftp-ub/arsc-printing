@@ -1,4 +1,21 @@
-﻿### [2026-12-24 WIB] [Claude / Rilis produksi tarif baru dan ukuran cetak asli]
+﻿### [2026-12-25 11:25 WIB] [Claude / Rilis tampilan baru dan perbaikan admin]
+- **Tujuan**: Merilis pekerjaan 25 Desember setelah pemilik menyetujui rilis semua situs berurutan.
+- **Tindakan**: Commit dan push ke `main`. Kedua SQL (`202612240001`, `202612250001`) belum dijalankan di `arsc`, jadi tab Anggota di `/admin` memberi tahu bahwa SQL-nya belum terpasang.
+- **Berkas**: `logs/ACTIVITY_LOG.md`.
+- **Verifikasi**: Sebelum push: typecheck bersih, 43 tes lulus dan 4 dilewati. Tes peramban 8/8 dan worker 17/17 lulus pada kode yang sama. Cetak fisik belum diuji.
+
+### [2026-12-25 10:20 WIB] [Claude / SQL Printing dicoba dan dipasang di arsc-test]
+- **Tindakan**: `202612240001_account_deletion_fk.sql` dan `202612250001_admin_access.sql` dijalankan di `arsc-test` sesudah dicadangkan, dan sebelumnya lulus pada pemulihan cadangan produksi 24 Desember di RAM server (`ARSC/CADANGAN_DATABASE.md`).
+- **Verifikasi**: Preflight sesuai harapan (enam kunci asing, 0 fungsi sebelum dan 2 sesudah). `arsc` belum diubah.
+- **Berkas**: `logs/ACTIVITY_LOG.md`.
+
+### [2026-12-25 WIB] [Claude / Printing final di kode: tampilan, pratinjau lembar, tab Anggota, tes peramban]
+- **Tujuan**: Menyiapkan Printing sampai siap diserahkan, dengan desain mengikuti arsc-home.
+- **Tindakan**: Lihat DEC-032. Diksi disamakan ("petugas", "printer", tanpa istilah server), 145 teks mati dihapus. Rujukan `E:/OpenBot` di kode diganti folder sementara sistem. Panduan petugas di `MULAI_DI_SINI/BACA_DULU.md`.
+- **Bug yang ketahuan dari tes peramban**: anggota yang membuka `/admin` hanya melihat teks JSON; kotak cari bertuliskan "Perangkat cetak"; pesanan yang sudah lunas masih berlabel "Menunggu pemeriksaan bayar"; tombol setujui hilang tanpa penjelasan kalau tidak ada printer aktif; salah sandi menampilkan pesan bahasa Inggris.
+- **Verifikasi**: `bun run test` 43 lulus, 4 dilewati (butuh Supabase lokal), worker 17/17; `bun run test:e2e` 8/8 (tamu, anggota, petugas, tanpa geser samping di 375/768/1280 px); typecheck, lint, check-copy, check-tokens, `next build` exit 0; `bun audit` 0 temuan. Tampilan terang dan gelap dilihat di 375, 768, dan 1280 px.
+- **Batas**: Belum commit/push (menunggu izin owner). Belum ada cetak fisik. SQL `202612240001` dan `202612250001` belum dijalankan; sebelum itu tab Anggota menampilkan pesan bahwa fiturnya belum diaktifkan. Login nyata belum diuji.
+### [2026-12-24 WIB] [Claude / Rilis produksi tarif baru dan ukuran cetak asli]
 - **Tujuan**: Merilis perubahan DEC-031 atas persetujuan owner.
 - **Tindakan**: Commit `fd71333` di-push ke `main`. Status deploy Vercel untuk commit itu `success`.
 - **Verifikasi produksi (tanpa membuat pesanan)**: beranda menampilkan Rp 300 dan Rp 500. `/`, `/order`, `/track`, `/queue`, `/member`, `/admin/login`, dan `/api/queue` HTTP 200. Di `/order` dengan PDF uji 01 (2 halaman): "Ukuran asli" terpilih otomatis, hitam putih Rp 600, warna Rp 1.000, tanpa galat halaman.

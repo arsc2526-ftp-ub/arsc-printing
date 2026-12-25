@@ -1,5 +1,7 @@
 # Rencana finalisasi ARSC Printing production
 
+> **Catatan 25 Desember 2026:** OpenBot sudah tidak dipakai. Rujukan ke `E:\OpenBot` di dokumen ini hanya riwayat; file kerja sekarang di `ARSC/misc/kerja-claude` (tidak masuk Git).
+
 Tanggal evidence: 2026-11-30 (WIB). Ini rencana/runbook, bukan persetujuan eksekusi SQL/deploy atau bukti snapshot sudah tersedia.
 
 ## Status berbasis evidence

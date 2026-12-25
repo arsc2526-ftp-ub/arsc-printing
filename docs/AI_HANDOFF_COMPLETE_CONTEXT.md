@@ -8,6 +8,8 @@ sensitivity: restricted-file-processing
 
 # ARSC Printing — Complete Repository Context & AI Handoff
 
+> **Catatan 25 Desember 2026:** OpenBot sudah tidak dipakai. Rujukan ke `E:\OpenBot` di dokumen ini hanya riwayat; file kerja sekarang di `ARSC/misc/kerja-claude` (tidak masuk Git).
+
 ## 1. Product Identity & Current Status (TL;DR)
 
 **ARSC Printing** is the campus document printing web service operated by **Agritech Research and Study Club (ARSC)**, **Fakultas Teknologi Agroindustri dan Biosistem (FTAB), Universitas Brawijaya** (`Sekretariat ARSC Gedung A FTAB UB`).

@@ -71,13 +71,14 @@ export function sanitizeAdminResult<T>(value: T): T {
 }
 const rpcErrors: Record<string,number> = {NOT_FOUND:404,FORBIDDEN:403,INVALID_INPUT:400,DOCUMENT_DELETED:410,
   STALE_VERSION:409,STALE_CLAIM:409,INVALID_TRANSITION:409,IDEMPOTENCY_CONFLICT:409,PAYMENT_NOT_VERIFIED:409,
-  DOCUMENT_NOT_READY:409,LEGACY_REVIEW_REQUIRED:409,NO_WORKER:503}
+  DOCUMENT_NOT_READY:409,LEGACY_REVIEW_REQUIRED:409,NO_WORKER:503,SELF_REMOVAL:409}
 export async function rpc(db: ReturnType<typeof localDb>, name: string, args: Record<string, unknown>) {
   const {data,error} = await db.rpc(name,args)
   if (error) {
     const message = String(error.message ?? '')
     const code = Object.keys(rpcErrors).find(k => message === k || message.includes(k))
     if (code) throw new JobError(code, rpcErrors[code])
+    if (error.code === 'PGRST202') throw new JobError('NOT_ACTIVATED', 503) // SQL not applied yet
     const isTransient = String(error.code ?? '').startsWith('PGRST') || /fetch failed|timeout|network|connect/i.test(message)
     throw new JobError(isTransient ? 'LOCAL_BACKEND_UNAVAILABLE' : 'INTERNAL_ERROR', isTransient ? 503 : 500)
   }

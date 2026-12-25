@@ -1,5 +1,7 @@
 # Printing Cloud bootstrap draft
 
+> **Catatan 25 Desember 2026:** OpenBot sudah tidak dipakai. Rujukan ke `E:\OpenBot` di dokumen ini hanya riwayat; file kerja sekarang di `ARSC/misc/kerja-claude` (tidak masuk Git).
+
 `202611260001_cloud_printing_namespace_bootstrap.sql` is a **review draft**, not a migration that has been applied. It consolidates the local baseline/job/service SQL into a fresh `arsc_printing` schema and dedicated private `arsc_printing_documents` bucket. It intentionally does not alter the shared `public.user_roles`, `public.is_admin()`, or `documents` bucket.
 
 The web/backend client supports `ARSC_DB_SCHEMA=arsc_printing`, `ARSC_STORAGE_BUCKET=arsc_printing_documents`, and a project-ref-bound HTTPS Supabase URL; defaults remain `public` and `documents` for the isolated legacy local test stack.

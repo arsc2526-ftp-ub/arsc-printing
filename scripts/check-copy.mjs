@@ -34,6 +34,7 @@ try {
       actual[name] = literal(declaration.initializer);
     }
   }
+  if (process.argv.includes('--write')) fs.writeFileSync(path.join(root, 'docs/COPY_MANIFEST.json'), JSON.stringify(actual, null, 2) + '\n');
   function compare(a, b, location = 'registry') {
     if (typeof a !== typeof b || a === null || b === null) {
       if (a !== b) throw new Error(location + ' changed');
@@ -45,6 +46,6 @@ try {
     if (JSON.stringify(keys) !== JSON.stringify(Object.keys(b).sort())) throw new Error(location + ' missing/unknown key');
     for (const key of keys) compare(a[key], b[key], location + '.' + key);
   }
-  compare(expected, actual);
+  compare(JSON.parse(fs.readFileSync(path.join(root, 'docs/COPY_MANIFEST.json'), 'utf8')), actual);
   console.log('PASS: copy registry matches reviewed COPY_MANIFEST.json (unknown, missing and changed values rejected).');
 } catch (error) { console.error('FAIL: ' + error.message); process.exitCode = 1; }

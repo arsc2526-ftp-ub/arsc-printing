@@ -76,10 +76,10 @@ export async function readBoundedBody(request:Request,max:number,inspect?:(prefi
   }catch(error){await reader.cancel().catch(()=>{});throw error}
   return new Uint8Array(Buffer.concat(parts))
 }
-export async function readJson(request:Request):Promise<Record<string,unknown>>{
+export async function readJson(request:Request,limit=8192):Promise<Record<string,unknown>>{
   if(!request.headers.get('content-type')?.startsWith('application/json'))throw new JobError('INVALID_INPUT',400)
   let bytes:Uint8Array
-  try{bytes=await readBoundedBody(request,8192)}catch(error){if(error instanceof JobError&&error.code==='PAYLOAD_TOO_LARGE')throw new JobError('INVALID_INPUT',400);throw error}
+  try{bytes=await readBoundedBody(request,limit)}catch(error){if(error instanceof JobError&&error.code==='PAYLOAD_TOO_LARGE')throw new JobError('INVALID_INPUT',400);throw error}
   try{const value=JSON.parse(Buffer.from(bytes).toString('utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw 0;return value}catch{throw new JobError('INVALID_INPUT',400)}
 }
 export function json(value:unknown,status=200){return Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}
@@ -93,6 +93,8 @@ const errorMessages:Record<string,string>={
   PAPER_SIZE_UNAVAILABLE:'Ukuran kertas ini sedang tidak tersedia.',
   NO_WORKER:'Belum ada printer yang terdaftar, jadi pesanan belum bisa masuk antrean. Berkasmu tersimpan. Hubungi admin, lalu coba kirim lagi.',
   PICKUP_CAPACITY:'Antrean pesanan sedang penuh. Coba lagi nanti.',
+  NOT_ACTIVATED:'Fitur ini belum diaktifkan di database. Hubungi pengelola sistem ARSC.',
+  SELF_REMOVAL:'Kamu tidak bisa mencabut aksesmu sendiri. Minta petugas lain melakukannya.',
   STALE_VERSION:'Data pesanan sudah berubah. Muat ulang lalu coba lagi.',
   LOCAL_BACKEND_UNAVAILABLE:'Layanan sedang tidak dapat dihubungi. Coba lagi sebentar.',
 }

@@ -1,5 +1,7 @@
 # Local Printing Runbook (Local-First Simulation)
 
+> **Catatan 25 Desember 2026:** OpenBot sudah tidak dipakai. Rujukan ke `E:\OpenBot` di dokumen ini hanya riwayat; file kerja sekarang di `ARSC/misc/kerja-claude` (tidak masuk Git).
+
 Panduan operasional dan pengujian local-first ARSC Printing untuk pengembang dan operator.
 Protokol ini menjalankan seluruh alur pemesanan, persetujuan admin, antrean pekerjaan cetak (print job), serta worker lokal secara deterministik tanpa memerlukan koneksi ke database produksi, server HP t530, atau printer fisik.
 

@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, type PDFPage } from 'pdf-lib';
 import {
   UploadSimpleDuotone,
   ImageDuotone,
@@ -18,6 +18,7 @@ import { m3Transition, m3Transitions } from '@/lib/motion';
 import { M3Pressable, getM3LayerVars, M3StateLayer, CountUp } from '@/components/m3';
 import { countPrintSheets, printSheetRate, type PrintLayout } from '@/lib/print-pricing';
 import LivePDFPreview from '@/components/LivePDFPreview';
+import { Segmented } from '@/components/Segmented';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
@@ -36,6 +37,12 @@ function toFriendlyUploadError(err: unknown, fallback: string): string {
   return fallback;
 }
 
+/** Page size as readers see it: scanners and slide exports often rely on /Rotate. */
+function visibleSize(page: PDFPage) {
+  const { width, height } = page.getSize();
+  return page.getRotation().angle % 180 === 0 ? { width, height } : { width: height, height: width };
+}
+
 /** Every page is A4 (either orientation), within 2 mm. */
 function isA4Document(doc: PDFDocument): boolean {
   return doc.getPages().every((page) => {
@@ -44,7 +51,7 @@ function isA4Document(doc: PDFDocument): boolean {
   });
 }
 
-async function inspectPdfSafe(file: File): Promise<{ pages: number; a4: boolean }> {
+async function inspectPdfSafe(file: File): Promise<{ pages: number; a4: boolean; landscape: boolean }> {
   if (file.size > 10 * 1024 * 1024) {
     throw new Error(COPY_VALIDATION.pdfSize);
   }
@@ -54,7 +61,8 @@ async function inspectPdfSafe(file: File): Promise<{ pages: number; a4: boolean 
   );
   const parsePromise = (async () => {
     const doc = await PDFDocument.load(buffer, { ignoreEncryption: false });
-    return { pages: doc.getPageCount(), a4: isA4Document(doc) };
+    const sizes = doc.getPages().map(visibleSize);
+    return { pages: sizes.length, a4: isA4Document(doc), landscape: sizes.filter((s) => s.width > s.height).length * 2 > sizes.length };
   })();
   const result = await Promise.race([parsePromise, timeoutPromise]);
   if (!Number.isFinite(result.pages) || result.pages < 1) {
@@ -153,10 +161,11 @@ export default function OrderPage() {
     setPdfUrl(url);
     setParsingPdf(true);
     try {
-      const { pages, a4 } = await inspectPdfSafe(file);
+      const { pages, a4, landscape } = await inspectPdfSafe(file);
       setPageCount(pages);
       setIsA4(a4);
       setScaleMode(a4 ? '100' : 'fit');
+      setOrientation(landscape ? 'landscape' : 'portrait');
     } catch (err) {
       setPageCount(null);
       setError(err instanceof Error ? err.message : COPY_VALIDATION.invalidPdf);
@@ -413,8 +422,8 @@ export default function OrderPage() {
         <p className="text-bodyLarge text-[var(--md-sys-color-on-surface-variant)] mt-space2">
           {COPY_PAGES.order.text002}
         </p>
-        <div className="mt-space3 p-space4 rounded-l bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap items-center justify-between gap-space2">
-          <p>{memberEmail ? `Masuk sebagai anggota ARSC (${memberEmail}). Pesanan anggota langsung masuk antrean cetak tanpa persetujuan operator; pembayaran tetap tercatat untuk verifikasi.` : nonMemberEmail ? `Akun ${nonMemberEmail} belum terdaftar sebagai anggota di ARSC Printing. Pesanan ini diproses sebagai pengguna umum: unggah bukti bayar, lalu tunggu persetujuan operator. Hubungi admin untuk mendaftarkan akunmu.` : <>Belum masuk sebagai anggota ARSC? <Link href="/member" className="font-semibold underline">Masuk untuk cetak langsung dan melihat riwayat</Link>.</>}</p>
+        <div className="mt-space3 p-space4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap items-center justify-between gap-space2">
+          <p>{memberEmail ? `Masuk sebagai anggota ARSC (${memberEmail}). Pesananmu langsung masuk antrean cetak, dan tagihannya tetap dicatat.` : nonMemberEmail ? `Akun ${nonMemberEmail} belum terdaftar sebagai anggota di ARSC Printing. Untuk sementara, unggah bukti bayar dan tunggu pemeriksaan petugas seperti pengguna umum. Hubungi petugas untuk mendaftarkan akunmu.` : <>Belum masuk sebagai anggota ARSC? <Link href="/member" className="font-semibold underline">Masuk untuk cetak langsung dan melihat riwayat</Link>.</>}</p>
         </div>
 
         {/* §5 3-step Stepper */}
@@ -461,7 +470,7 @@ export default function OrderPage() {
         className="grid grid-cols-1 lg:grid-cols-[592px_344px] gap-space6 items-start"
       >
         {/* Active Step Elevated Card */}
-        <div className="p-space5 md:p-space6 rounded-lPlus bg-[var(--md-sys-color-surface-container-low)] shadow-elevation-1 min-w-0">
+        <div className="p-space5 md:p-space6 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] min-w-0">
           {error && (
             <div
               role="alert"
@@ -494,7 +503,7 @@ export default function OrderPage() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     disabled={!!draft || busy}
-                    className="w-full h-14 px-space4 rounded-t-xs bg-[var(--md-sys-color-surface-container-highest)] border-b border-[var(--md-sys-color-outline)] text-bodyLarge focus:border-b-2 focus:border-[var(--md-sys-color-primary)] focus:outline-none"
+                    className="w-full h-14 px-space4 rounded-m bg-[var(--md-sys-color-surface-container-lowest)] border border-[var(--md-sys-color-outline)] text-bodyLarge focus:border-[var(--md-sys-color-primary)]"
                   />
                 </div>
 
@@ -511,7 +520,7 @@ export default function OrderPage() {
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
                     disabled={!!draft || busy}
-                    className="w-full h-14 px-space4 rounded-t-xs bg-[var(--md-sys-color-surface-container-highest)] border-b border-[var(--md-sys-color-outline)] text-bodyLarge focus:border-b-2 focus:border-[var(--md-sys-color-primary)] focus:outline-none"
+                    className="w-full h-14 px-space4 rounded-m bg-[var(--md-sys-color-surface-container-lowest)] border border-[var(--md-sys-color-outline)] text-bodyLarge focus:border-[var(--md-sys-color-primary)]"
                   />
                 </div>
 
@@ -521,7 +530,7 @@ export default function OrderPage() {
                     whileHover={reduced ? undefined : { scale: 1.01 }}
                     transition={m3Transition('spatialFast', reduced)}
                     style={getM3LayerVars('surface')}
-                    className="m3-control relative block min-h-[144px] p-space4 rounded-lPlus border-2 border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden"
+                    className="m3-control relative block min-h-[144px] p-space4 rounded-2xl border-2 border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden"
                   >
                     <M3StateLayer />
                     <input
@@ -579,184 +588,70 @@ export default function OrderPage() {
                     value={copies}
                     onChange={(e) => setCopies(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
                     disabled={!!draft || busy}
-                    className="w-32 h-14 px-space4 rounded-t-xs bg-[var(--md-sys-color-surface-container-highest)] border-b border-[var(--md-sys-color-outline)] text-bodyLarge font-code"
+                    className="w-32 h-14 px-space4 rounded-m bg-[var(--md-sys-color-surface-container-lowest)] border border-[var(--md-sys-color-outline)] text-bodyLarge font-code"
                   />
                 </div>
 
-                {/* Segmented: Warna cetak */}
-                <div>
-                  <span className="block text-labelLarge-emphasized mb-space2">Warna cetak</span>
-                  <div role="radiogroup" aria-label="Warna cetak" className="flex h-12 rounded-full border border-[var(--md-sys-color-outline)] overflow-hidden">
-                    {([
-                      { id: 'bw', label: 'Hitam putih' },
-                      { id: 'color', label: 'Warna' },
-                    ] as const).map((opt) => {
-                      const active = colorMode === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          disabled={!!draft || busy}
-                          onClick={() => setColorMode(opt.id)}
-                          style={getM3LayerVars('secondaryContainer')}
-                          className={`m3-control flex-1 h-full flex items-center justify-center gap-space2 text-labelLarge ${
-                            active
-                              ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-bold'
-                              : 'text-[var(--md-sys-color-on-surface)]'
-                          }`}
-                        >
-                          <M3StateLayer />
-                          {active && <CheckCircleDuotone className="w-4 h-4" aria-hidden="true" />}
-                          <span>{opt.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <Segmented
+                  label="Warna cetak"
+                  options={[{ id: 'bw', label: 'Hitam putih' }, { id: 'color', label: 'Warna' }]}
+                  value={colorMode}
+                  onChange={setColorMode}
+                  disabled={!!draft || busy}
+                />
 
-                {/* Segmented: Ukuran kertas */}
-                <div>
-                  <span className="block text-labelLarge-emphasized mb-space2">Ukuran kertas</span>
-                  <div role="radiogroup" aria-label="Ukuran kertas" className="flex h-12 rounded-full border border-[var(--md-sys-color-outline)] overflow-hidden">
-                    {ORDER_PAPER_OPTIONS.map((sz) => {
-                      const active = paperSize === sz;
-                      return (
-                        <button
-                          key={sz}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          disabled={!!draft || busy}
-                          onClick={() => setPaperSize(sz)}
-                          style={getM3LayerVars('secondaryContainer')}
-                          className={`m3-control flex-1 h-full flex items-center justify-center gap-space2 text-labelLarge ${
-                            active
-                              ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-bold'
-                              : 'text-[var(--md-sys-color-on-surface)]'
-                          }`}
-                        >
-                          <M3StateLayer />
-                          {active && <CheckCircleDuotone className="w-4 h-4" aria-hidden="true" />}
-                          <span>{sz}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Segmented: Halaman per lembar */}
-                <div>
-                  <span className="block text-labelLarge-emphasized mb-space2">Halaman per lembar</span>
-                  <div role="radiogroup" aria-label="Halaman per lembar" className="flex h-12 rounded-full border border-[var(--md-sys-color-outline)] overflow-hidden">
-                    {([1, 2, 4] as const).map((n) => {
-                      const active = pagesPerSheet === n;
-                      return (
-                        <button
-                          key={n}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          disabled={!!draft || busy}
-                          onClick={() => setPagesPerSheet(n)}
-                          style={getM3LayerVars('secondaryContainer')}
-                          className={`m3-control flex-1 h-full flex items-center justify-center gap-space2 text-labelLarge ${
-                            active
-                              ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-bold'
-                              : 'text-[var(--md-sys-color-on-surface)]'
-                          }`}
-                        >
-                          <M3StateLayer />
-                          {active && <CheckCircleDuotone className="w-4 h-4" aria-hidden="true" />}
-                          <span>{n}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Segmented: Ukuran cetak (n-up selalu diperkecil, jadi hanya untuk 1 halaman per lembar) */}
-                {pagesPerSheet === 1 && (
-                  <div>
-                    <span className="block text-labelLarge-emphasized mb-space2">Ukuran cetak</span>
-                    <div role="radiogroup" aria-label="Ukuran cetak" aria-describedby="scale-help" className="flex h-12 rounded-full border border-[var(--md-sys-color-outline)] overflow-hidden">
-                      {([
-                        { id: '100', label: 'Ukuran asli' },
-                        { id: 'fit', label: 'Sesuaikan ke kertas' },
-                      ] as const).map((opt) => {
-                        const active = scaleMode === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            disabled={!!draft || busy}
-                            onClick={() => setScaleMode(opt.id)}
-                            style={getM3LayerVars('secondaryContainer')}
-                            className={`m3-control flex-1 h-full flex items-center justify-center gap-space2 text-labelLarge ${
-                              active
-                                ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-bold'
-                                : 'text-[var(--md-sys-color-on-surface)]'
-                            }`}
-                          >
-                            <M3StateLayer />
-                            {active && <CheckCircleDuotone className="w-4 h-4" aria-hidden="true" />}
-                            <span>{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p id="scale-help" className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)] mt-space2">
-                      {scaleMode === '100'
-                        ? isA4 === false
-                          ? 'PDF ini bukan A4, jadi bagian tepinya bisa terpotong. Pilih Sesuaikan ke kertas jika ragu.'
-                          : 'Margin dokumen dicetak apa adanya. Cocok untuk skripsi dan laporan.'
-                        : 'Halaman diperkecil atau diperbesar agar muat, jadi margin bisa bergeser.'}
-                    </p>
-                  </div>
+                {ORDER_PAPER_OPTIONS.length > 1 && (
+                  <Segmented
+                    label="Ukuran kertas"
+                    options={ORDER_PAPER_OPTIONS.map((size) => ({ id: size, label: size }))}
+                    value={paperSize}
+                    onChange={setPaperSize}
+                    disabled={!!draft || busy}
+                  />
                 )}
 
-                {/* Segmented: Orientasi */}
-                <div>
-                  <span className="block text-labelLarge-emphasized mb-space2">Orientasi</span>
-                  <div role="radiogroup" aria-label="Orientasi" className="flex h-12 rounded-full border border-[var(--md-sys-color-outline)] overflow-hidden">
-                    {([
-                      { id: 'portrait', label: 'Tegak' },
-                      { id: 'landscape', label: 'Mendatar' },
-                    ] as const).map((o) => {
-                      const active = orientation === o.id;
-                      return (
-                        <button
-                          key={o.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          disabled={!!draft || busy}
-                          onClick={() => setOrientation(o.id)}
-                          style={getM3LayerVars('secondaryContainer')}
-                          className={`m3-control flex-1 h-full flex items-center justify-center gap-space2 text-labelLarge ${
-                            active
-                              ? 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] font-bold'
-                              : 'text-[var(--md-sys-color-on-surface)]'
-                          }`}
-                        >
-                          <M3StateLayer />
-                          {active && <CheckCircleDuotone className="w-4 h-4" aria-hidden="true" />}
-                          <span>{o.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <Segmented
+                  label="Halaman per lembar"
+                  options={[{ id: 1, label: '1' }, { id: 2, label: '2' }, { id: 4, label: '4' }]}
+                  value={pagesPerSheet}
+                  onChange={setPagesPerSheet}
+                  disabled={!!draft || busy}
+                />
+
+                {/* Beberapa halaman per lembar selalu diperkecil, jadi pilihan ini hanya untuk 1 halaman. */}
+                {pagesPerSheet === 1 && (
+                  <Segmented
+                    label="Ukuran cetak"
+                    options={[{ id: '100', label: 'Ukuran asli' }, { id: 'fit', label: 'Disesuaikan' }]}
+                    value={scaleMode}
+                    onChange={setScaleMode}
+                    disabled={!!draft || busy}
+                    help={scaleMode === '100'
+                      ? isA4 === false
+                        ? 'PDF ini bukan A4, jadi bagian tepinya bisa terpotong. Pilih Disesuaikan jika ragu.'
+                        : 'Margin dokumen dicetak apa adanya. Cocok untuk skripsi dan laporan.'
+                      : 'Halaman diperkecil atau diperbesar agar muat, jadi margin bisa bergeser.'}
+                  />
+                )}
+
+                <Segmented
+                  label="Arah halaman dokumen"
+                  options={[{ id: 'portrait', label: 'Tegak' }, { id: 'landscape', label: 'Mendatar' }]}
+                  value={orientation}
+                  onChange={setOrientation}
+                  disabled={!!draft || busy}
+                  help="Terisi otomatis dari PDF. Ubah hanya jika pratinjaunya terlihat salah."
+                />
 
                 {pdfUrl && pageCount !== null && (
                   <LivePDFPreview
                     key={pdfUrl}
                     fileUrl={pdfUrl}
                     actualPages={pageCount}
-                    sheets={sheets ?? 0}
+                    pagesPerSheet={pagesPerSheet}
+                    orientation={orientation}
+                    originalSize={pagesPerSheet === 1 && scaleMode === '100'}
+                    grayscale={colorMode === 'bw'}
                   />
                 )}
 
@@ -769,7 +664,7 @@ export default function OrderPage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     disabled={!!draft || busy}
-                    className="w-full h-14 px-space4 rounded-t-xs bg-[var(--md-sys-color-surface-container-highest)] border-b border-[var(--md-sys-color-outline)] text-bodyLarge"
+                    className="w-full h-14 px-space4 rounded-m bg-[var(--md-sys-color-surface-container-lowest)] border border-[var(--md-sys-color-outline)] text-bodyLarge"
                   />
                 </div>
 
@@ -778,7 +673,7 @@ export default function OrderPage() {
                     type="button"
                     pair="primary"
                     onClick={goStep1To2}
-                    className="h-12 px-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized w-full sm:w-auto"
+                    className="h-12 px-6 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized w-full sm:w-auto"
                   >
                     {COPY_UI.step1Action}
                   </M3Pressable>
@@ -803,12 +698,12 @@ export default function OrderPage() {
                     Estimasi biaya: <span className="font-code text-[var(--md-sys-color-primary)]">Rp {estimatedTotal?.toLocaleString('id-ID')}</span>
                   </p>
                   <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)]">
-                    {memberEmail ? 'Pembayaran tetap tercatat dan akan diverifikasi operator. ' : ''}{COPY_UI.qrisEstimate}
+                    {memberEmail ? 'Pembayaranmu tetap dicatat dan diperiksa petugas. ' : ''}{COPY_UI.qrisEstimate}
                   </p>
                 </div>
 
                 <div className="flex flex-col items-center gap-space3">
-                  <div className="p-space3 bg-[var(--md-sys-color-surface)] rounded-lPlus border border-[var(--md-sys-color-outline-variant)] shadow-elevation-1 inline-block">
+                  <div className="p-space3 bg-[var(--md-sys-color-surface)] rounded-2xl border border-[var(--md-sys-color-outline-variant)] shadow-elevation-1 inline-block">
                     <Image
                       src="/qris-arsc.jpeg"
                       alt={COPY_UI.qrisTitle}
@@ -821,7 +716,7 @@ export default function OrderPage() {
                     href="/qris-arsc.jpeg"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] px-space5 text-labelLarge-emphasized min-h-12 inline-flex items-center justify-center shadow-elevation-1 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] px-space5 text-labelLarge-emphasized min-h-12 inline-flex items-center justify-center shadow-elevation-1 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                     {COPY_UI.qrisOpen}
                   </a>
@@ -829,7 +724,7 @@ export default function OrderPage() {
 
                 {/* Proof Dropzone */}
                 <div>
-                  <label className="block min-h-[144px] p-space4 rounded-lPlus border-2 border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] flex flex-col items-center justify-center text-center cursor-pointer">
+                  <label className="block min-h-[144px] p-space4 rounded-2xl border-2 border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container-low)] flex flex-col items-center justify-center text-center cursor-pointer">
                     <input
                       ref={proofInputRef}
                       id="proof_file"
@@ -865,7 +760,7 @@ export default function OrderPage() {
                       setDirection(-1);
                       setStep(1);
                     }}
-                    className="h-12 px-6 rounded-full border border-[var(--md-sys-color-outline)] text-labelLarge-emphasized"
+                    className="h-12 px-6 rounded-m border border-[var(--md-sys-color-outline)] text-labelLarge-emphasized"
                   >
                     {COPY_UI.stepBack}
                   </M3Pressable>
@@ -873,7 +768,7 @@ export default function OrderPage() {
                     type="button"
                     pair="primary"
                     onClick={goStep2To3}
-                    className="h-12 px-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized"
+                    className="h-12 px-6 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized"
                   >
                     {COPY_UI.step2Action}
                   </M3Pressable>
@@ -894,7 +789,7 @@ export default function OrderPage() {
                   <div><strong>{COPY_PAGES.order.text004}:</strong> {customerName}</div>
                   <div><strong>{COPY_PAGES.order.text005}:</strong> {contact}</div>
                   <div><strong>{COPY_UI.dropzonePdf}:</strong> {pdfFile?.name} ({pageCount} hal)</div>
-                  <div><strong>Pengaturan:</strong> {copies}×, {colorMode === 'color' ? 'Warna' : 'Hitam putih'}, {paperSize}, {pagesPerSheet} halaman per lembar, {pagesPerSheet === 1 && scaleMode === '100' ? 'ukuran asli' : 'disesuaikan ke kertas'}, {orientation === 'portrait' ? 'Tegak' : 'Mendatar'}</div>
+                  <div><strong>Pengaturan:</strong> {copies}×, {colorMode === 'color' ? 'Warna' : 'Hitam putih'}, {paperSize}, {pagesPerSheet} halaman per lembar, {pagesPerSheet === 1 && scaleMode === '100' ? 'ukuran asli' : 'disesuaikan ke kertas'}, halaman {orientation === 'portrait' ? 'tegak' : 'mendatar'}</div>
                   <div><strong>Estimasi biaya:</strong> <span className="font-code">Rp {estimatedTotal?.toLocaleString('id-ID')}</span></div>
                 </div>
 
@@ -923,7 +818,7 @@ export default function OrderPage() {
                       setDirection(-1);
                       setStep(2);
                     }}
-                    className="h-12 px-6 rounded-full border border-[var(--md-sys-color-outline)] text-labelLarge-emphasized"
+                    className="h-12 px-6 rounded-m border border-[var(--md-sys-color-outline)] text-labelLarge-emphasized"
                   >
                     {COPY_UI.stepBack}
                   </M3Pressable>
@@ -932,7 +827,7 @@ export default function OrderPage() {
                     pair="primary"
                     disabled={busy}
                     aria-busy={busy}
-                    className="h-12 px-6 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized"
+                    className="h-12 px-6 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized"
                   >
                     {busy ? COPY_LOADING.submit : COPY_UI.stepSubmit}
                   </M3Pressable>
@@ -943,7 +838,7 @@ export default function OrderPage() {
         </div>
 
         {/* §6.2 Sticky Summary Filled Card */}
-        <aside className="lg:sticky lg:top-24 p-space5 md:p-space6 rounded-lPlus bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] space-y-space4">
+        <aside className="lg:sticky lg:top-24 p-space5 md:p-space6 rounded-2xl bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] space-y-space4">
           <h2 className="text-titleMedium-emphasized">{COPY_PAGES.order.text003}</h2>
           <div className="space-y-space2 text-bodyMedium">
             <div className="flex justify-between">
