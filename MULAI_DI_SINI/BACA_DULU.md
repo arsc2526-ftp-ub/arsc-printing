@@ -31,4 +31,6 @@ Kalau ada email yang belum punya akun, situs akan menyebutkannya. Menonaktifkan 
 - **Hasil tercetak salah:** klik **Cetak ulang** pada pesanannya.
 - **Tarif berubah:** ini masih perlu programmer, karena tarif ada di kode.
 
+Sebelum dipakai pertama kali, jalankan [uji mesin di sekretariat](../docs/UJI_MESIN_SEKRETARIAT.md).
+
 Panduan teknis komputer sekretariat ada di [LOCAL_PRINTING_RUNBOOK.md](../docs/LOCAL_PRINTING_RUNBOOK.md).

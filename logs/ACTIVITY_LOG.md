@@ -1,4 +1,10 @@
-﻿### [2026-12-25 11:29 WIB] [Claude / Logo baru dan ikon seragam]
+﻿### [2026-12-25 12:58 WIB] [Claude / Daftar periksa uji mesin]
+- **Tujuan**: Memastikan yang tersisa hanya uji mesin, dan menuliskan urutannya untuk orang yang berdiri di depan printer.
+- **Tindakan**: Langkahnya tersebar di empat dokumen, dan nama antrean printernya berbeda-beda. Sekarang ada satu daftar periksa dari sebelum printer dinyalakan sampai uji gangguan. Tidak ada kode yang berubah.
+- **Berkas**: `docs/UJI_MESIN_SEKRETARIAT.md`, `MULAI_DI_SINI/BACA_DULU.md`, `logs/*`.
+- **Verifikasi**: Tes unit dan alur pesanan lulus, tes worker 17/17. Alamat mesin di sekretariat masih menjawab 530, jadi keadaan layanan dan pendaftaran printernya belum diketahui.
+
+### [2026-12-25 11:29 WIB] [Claude / Logo baru dan ikon seragam]
 - **Tujuan**: Memakai logo ARSC versi HD dan ikon browser yang sama di semua situs ARSC.
 - **Tindakan**: `logo-arsc.png` diganti versi HD, `favicon.ico` dan `ikon-apple.png` bergambar lup dengan bingkainya, dan metadata ikon di layout diperbarui. Nama fakultas di situs ini sudah FTAB UB sejak sebelumnya.
 - **Berkas**: `public/logo-arsc.png`, `public/favicon.ico`, `public/ikon-apple.png`, `src/app/layout.tsx`, `logs/*`.

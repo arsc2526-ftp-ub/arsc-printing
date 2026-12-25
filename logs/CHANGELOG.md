@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added (2026-12-25)
+- `docs/UJI_MESIN_SEKRETARIAT.md`: one checklist for the first test on the real printer.
 - Print preview shows the printed sheet, including 2 and 4 pages per sheet; page direction is read from the PDF.
 - "Anggota" tab in `/admin` to add or remove members and admins (needs `docs/sql/202612250001_admin_access.sql`).
 - Browser tests against a simulated Supabase (`bun run test:e2e`), CI workflow, and an officer guide in `MULAI_DI_SINI/`.
