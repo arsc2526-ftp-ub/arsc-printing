@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { M3Pressable } from '@/components/m3';
 import {
-  FileTextDuotone,
   UserCircleDuotone,
   SignOutDuotone,
   CheckCircleDuotone,
@@ -192,7 +191,11 @@ export default function MemberPage() {
     setError('');
     const { error: authError } = await client.auth.signInWithPassword({ email, password });
     if (authError) {
-      setError('Email atau kata sandi tidak cocok, atau akun belum terverifikasi sebagai anggota ARSC.');
+      setError(
+        /invalid login/i.test(authError.message)
+          ? 'Email atau kata sandi tidak cocok.'
+          : 'Belum bisa masuk. Periksa koneksi, lalu coba lagi.',
+      );
     } else {
       setPassword('');
       await loadOrders(client).catch((e) =>
@@ -203,7 +206,8 @@ export default function MemberPage() {
   }
 
   async function signOut() {
-    if (client) await client.auth.signOut();
+    // Hanya di sini. Bawaan Supabase ikut mengeluarkan akun ini dari Halo, Leaderboard, dan Home.
+    if (client) await client.auth.signOut({ scope: 'local' });
     setOrders([]);
     setUserEmail(null);
     router.refresh();
@@ -212,10 +216,6 @@ export default function MemberPage() {
   return (
     <div className="max-w-[840px] mx-auto page-padding pt-space8 page-bottom space-y-space6">
       <header className="space-y-space2">
-        <div className="flex items-center gap-space3 text-[var(--md-sys-color-primary)]">
-          <FileTextDuotone className="w-7 h-7" aria-hidden={true} />
-          <span className="text-labelLarge">Akun anggota ARSC</span>
-        </div>
         <h1 className="text-headlineMedium-emphasized font-display">Pesanan dan status cetak</h1>
         <p className="text-bodyLarge text-[var(--md-sys-color-on-surface-variant)]">
           Masuk dengan akun anggota ARSC terverifikasi untuk melihat riwayat pesanan.
@@ -266,7 +266,7 @@ export default function MemberPage() {
             pair="primary"
             className="w-full min-h-12 rounded-m bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-labelLarge-emphasized flex items-center justify-center gap-space2"
           >
-            <UserCircleDuotone className="w-5 h-5" aria-hidden={true} />
+            {busy ? <ArrowClockwiseDuotone className="w-5 h-5 animate-spin" aria-hidden={true} /> : <UserCircleDuotone className="w-5 h-5" aria-hidden={true} />}
             {busy ? 'Memeriksa…' : 'Masuk sebagai anggota'}
           </M3Pressable>
         </form>

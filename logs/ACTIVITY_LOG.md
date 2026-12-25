@@ -1,4 +1,15 @@
-﻿### [2026-12-25 12:58 WIB] [Claude / Daftar periksa uji mesin]
+﻿### [2026-12-25 16:59 WIB] [Claude / Tanda memuat saat masuk dan server Singapura]
+- **Tujuan**: Pemilik melihat tombol masuk seperti tidak bereaksi, dan meminta hiasan yang tidak perlu dihapus. Dikerjakan bersama tinjauan keamanan kelima situs.
+- **Tindakan**:
+  - Tombol masuk petugas dan anggota menampilkan keadaannya: memeriksa akun, lalu membuka halaman. Dulu tanda memuatnya hilang sebelum halamannya terbuka. Kata sandi yang salah dan koneksi yang putus sekarang punya pesan berbeda.
+  - Keluar dari Printing tidak lagi mengeluarkan akun dari Halo, Home, dan Leaderboard.
+  - Label "Akun anggota ARSC" di atas judul halaman anggota dihapus.
+  - Fungsi server berjalan di Singapura (`sin1`), dekat dengan databasenya. Sebelumnya di Amerika.
+  - Situs tidak bisa lagi ditampilkan di dalam situs lain, dan header pengaman dasar dipasang.
+- **Berkas**: `src/app/admin/login/page.tsx`, `src/app/member/page.tsx`, `src/components/shell/AdminShell.tsx`, `next.config.ts`, `vercel.json`, `logs/*`.
+- **Verifikasi**: Tes unit 43/43, worker 17/17, typecheck dan lint bersih, build lulus, tes peramban 8/8. Dirilis 25 Desember 2026 atas persetujuan pemilik.
+
+### [2026-12-25 12:58 WIB] [Claude / Daftar periksa uji mesin]
 - **Tujuan**: Memastikan yang tersisa hanya uji mesin, dan menuliskan urutannya untuk orang yang berdiri di depan printer.
 - **Tindakan**: Langkahnya tersebar di empat dokumen, dan nama antrean printernya berbeda-beda. Sekarang ada satu daftar periksa dari sebelum printer dinyalakan sampai uji gangguan. Tidak ada kode yang berubah.
 - **Berkas**: `docs/UJI_MESIN_SEKRETARIAT.md`, `MULAI_DI_SINI/BACA_DULU.md`, `logs/*`.

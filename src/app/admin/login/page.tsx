@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { COPY_PAGES } from '@/lib/copy';
 import { createClient } from '@/lib/supabase/client';
 import { M3Pressable } from '@/components/m3';
-import { UserCircleDuotone, WarningCircleDuotone } from '@/components/icons';
+import { ArrowClockwiseDuotone, UserCircleDuotone, WarningCircleDuotone } from '@/components/icons';
 
 function isSupabaseConfigured() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -14,8 +13,8 @@ function isSupabaseConfigured() {
 }
 
 export default function AdminLogin() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [opening, setOpening] = useState(false);
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
     email: '',
@@ -49,17 +48,17 @@ export default function AdminLogin() {
 
       if (authError) throw authError;
 
-      if (data.user) {
-        router.push('/admin');
-        router.refresh();
-      }
+      if (!data.user) throw new Error('Tidak ada akun di jawaban server');
+      // Tombol tetap sibuk sampai halaman petugas terbuka, supaya tidak terlihat seperti gagal.
+      // Dimuat penuh, jadi akun yang ditolak kembali ke formulir baru beserta alasannya.
+      setOpening(true);
+      window.location.assign('/admin');
     } catch (err: unknown) {
       setError(
         err instanceof Error && /invalid login/i.test(err.message)
           ? 'Email atau kata sandi tidak cocok.'
           : 'Belum bisa masuk. Periksa koneksi, lalu coba lagi.',
       );
-    } finally {
       setLoading(false);
     }
   };
@@ -132,9 +131,10 @@ export default function AdminLogin() {
             type="submit"
             pair="primary"
             disabled={loading}
-            className="w-full min-h-12 rounded-m text-labelLarge-emphasized bg-[var(--md-sys-color-primary)] hover:opacity-90 text-[var(--md-sys-color-on-primary)] shadow-elevation-1"
+            className="w-full min-h-12 rounded-m text-labelLarge-emphasized flex items-center justify-center gap-space2 bg-[var(--md-sys-color-primary)] hover:opacity-90 text-[var(--md-sys-color-on-primary)] shadow-elevation-1"
           >
-            {loading ? 'Memeriksa…' : 'Masuk'}
+            {loading && <ArrowClockwiseDuotone className="h-5 w-5 animate-spin" aria-hidden={true} />}
+            {opening ? 'Berhasil, membuka halaman petugas…' : loading ? 'Memeriksa…' : 'Masuk'}
           </M3Pressable>
         </form>
       </div>

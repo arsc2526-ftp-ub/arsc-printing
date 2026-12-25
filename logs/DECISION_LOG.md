@@ -1,4 +1,12 @@
 ﻿# Decision Log (Architecture Decision Records)
+### [DEC-034] Server di Singapura dan keluar per situs
+- **Tanggal**: 2026-12-25
+- **Status**: Diterima, dirilis 25 Desember 2026
+- **Konteks**: Database `arsc` berada di Singapura, sedangkan fungsi Vercel berjalan di Amerika. Akun yang sama dipakai di semua situs ARSC.
+- **Keputusan**: Fungsi berjalan di `sin1`. Keluar memakai lingkup `local`.
+- **Alternatif**: Tetap mengeluarkan akun dari semua situs. Tidak dipilih karena petugas yang selesai di Printing ikut keluar dari Halo.
+- **Komponen**: `vercel.json`, `next.config.ts`, halaman masuk.
+
 ### [DEC-033] Logo dan ikon disalin dari satu sumber
 - **Tanggal**: 2026-12-25
 - **Status**: Diterima

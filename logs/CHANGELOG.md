@@ -11,7 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - "Anggota" tab in `/admin` to add or remove members and admins (needs `docs/sql/202612250001_admin_access.sql`).
 - Browser tests against a simulated Supabase (`bun run test:e2e`), CI workflow, and an officer guide in `MULAI_DI_SINI/`.
 
+### Security (2026-12-25)
+- Basic security headers; the site can no longer be framed by other sites.
+
 ### Changed (2026-12-25)
+- The sign-in buttons show their progress until the next page opens, and tell a wrong password from a lost connection.
+- Signing out only signs out of this site.
+- Server functions run in Singapore, next to the database.
 - New HD ARSC logo, and a browser icon shared by all ARSC sites.
 - Visual design, typefaces, and logo follow arsc-home; wording is unified and free of server jargon.
 - Next.js 16.5.3, zod 4, pdfjs-dist 6.5; 47 unused files and 37 unused packages removed.

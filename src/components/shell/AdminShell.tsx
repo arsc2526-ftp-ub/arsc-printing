@@ -87,7 +87,7 @@ export function AdminShell({ children, onLogout }: AdminShellProps) {
         await onLogout();
       } else {
         const supabase = createClient();
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
       }
       m3Toast.success(COPY_TOASTS.logoutSuccess);
       router.push('/admin/login');
