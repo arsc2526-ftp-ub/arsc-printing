@@ -396,6 +396,45 @@
 }
 
 /* M3 4dp Grid Page Frame & Vertical Rhythm Utilities */
+.page-frame {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+  .page-frame {
+    padding-inline: 2rem;
+  }
+}
+
+/* Ukuran judul sama dengan arsc-home. */
+.page-title,
+.section-title {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.page-title {
+  font-size: 2.25rem;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.section-title {
+  font-size: 1.875rem;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--md-sys-color-primary);
+}
+@media (min-width: 768px) {
+  .page-title {
+    font-size: 3.75rem;
+  }
+  .section-title {
+    font-size: 3rem;
+  }
+}
+
 .page-padding {
   padding-left: 16px;
   padding-right: 16px;

@@ -1,4 +1,14 @@
-﻿### [2026-12-25 19:00 WIB] [Claude / Bucket lama ditutup]
+﻿### [2026-12-27 23:44 WIB] [Claude / Tata letak dan logo mengikuti Home]
+- **Tujuan**: Pemilik melihat tata letak Home, Printing, dan Leaderboard belum konsisten, dan meminta Home menjadi acuannya.
+- **Tindakan**:
+  - Lebar isi, tepi, ukuran judul, kepala halaman, bilah atas, dan footer disamakan dengan Home (DEC-036).
+  - Logo tampil tanpa kotak putih di mode gelap, karena berkasnya sudah punya garis tepi putih.
+  - Footer punya tautan ke situs ARSC.
+  - Em dash dihapus dari teks situs.
+- **Berkas**: `src/components/shell/`, `src/app/`, `src/lib/copy.ts`, `docs/COPY_MANIFEST.json`, `tailwind.config.ts`, `logs/*`.
+- **Verifikasi**: 43 tes unit, 8 tes peramban, tsc, ESLint, dan `next build` lulus. Dilihat di 390, 768, dan 1280 px.
+
+### [2026-12-25 19:00 WIB] [Claude / Bucket lama ditutup]
 - **Tujuan**: Menutup tempat berkas `documents` dari Printing versi lama, yang sudah tidak dipakai.
 - **Tindakan**: SQL-nya dijalankan pemilik di `arsc`, dan dijalankan di `arsc-test` atas izin pemilik. Berkas lama tidak dihapus.
 - **Berkas**: `docs/sql/202612250002_close_legacy_documents.sql`, `logs/*`.

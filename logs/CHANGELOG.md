@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed (2026-12-27)
+- Page width, headers, top bar, footer, and logo follow arsc-home. The footer links to the main ARSC site.
+- No em dashes in the site text.
+
 ### Security (2026-12-25)
 - The unused `documents` bucket from the old version is private (`docs/sql/202612250002_close_legacy_documents.sql`).
 

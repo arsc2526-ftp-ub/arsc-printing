@@ -107,7 +107,7 @@ type ConfirmModalState =
   | null;
 
 const formatWib = (iso: string | null | undefined) => {
-  if (!iso) return '—';
+  if (!iso) return '-';
   return new Date(iso).toLocaleString('id-ID', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -561,7 +561,7 @@ export default function AdminDashboard() {
                   {COPY_PAGES.admin.text005}
                 </p>
                 <p className="text-headlineSmall font-display tabular-nums text-[var(--md-sys-color-on-surface)]">
-                  {summary ? <CountUp value={summary.orderCount} duration={0.6} /> : '—'}
+                  {summary ? <CountUp value={summary.orderCount} duration={0.6} /> : '-'}
                 </p>
               </div>
 
@@ -570,7 +570,7 @@ export default function AdminDashboard() {
                   {COPY_PAGES.admin.text006}
                 </p>
                 <p className="text-headlineSmall font-display tabular-nums text-[var(--md-sys-color-on-surface)]">
-                  {summary ? <CountUp value={summary.pages} duration={0.6} /> : '—'}
+                  {summary ? <CountUp value={summary.pages} duration={0.6} /> : '-'}
                 </p>
                 <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)] max-w-[40ch]">
                   {COPY_PAGES.admin.text024}
@@ -589,7 +589,7 @@ export default function AdminDashboard() {
                       duration={0.6}
                     />
                   ) : (
-                    '—'
+                    '-'
                   )}
                 </p>
                 <p className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)] max-w-[40ch]">
@@ -1009,7 +1009,7 @@ export default function AdminDashboard() {
                             {(order as Order & { contact?: string; customer_contact?: string })
                               .contact ||
                               (order as Order & { customer_contact?: string }).customer_contact ||
-                              '—'}{' '}
+                              '-'}{' '}
                             · {formatWib(order.created_at)}
                           </p>
                         </div>
@@ -1284,7 +1284,7 @@ export default function AdminDashboard() {
                   {activeReceipt.jobs.map((job) => (
                     <div key={job.id} className="space-y-0.5">
                       <p>Printer: {job.printerKey}</p>
-                      <p className="break-all">Nomor proses: {job.backendJobId || '—'}</p>
+                      <p className="break-all">Nomor proses: {job.backendJobId || '-'}</p>
                     </div>
                   ))}
                 </div>

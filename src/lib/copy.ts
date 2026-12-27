@@ -123,6 +123,8 @@ export const COPY_UI = {
   "serviceHours": "Jam layanan mengikuti petugas. Pesanan diperiksa saat sekretariat buka.",
   "contactWhatsapp": "https://wa.me/6287882832706",
   "contactWhatsappLabel": "WhatsApp kami",
+  "siteUrl": "https://arsc-home.vercel.app",
+  "siteLabel": "Situs ARSC",
   "orderCta": "Buat pesanan",
   "navHome": "Beranda",
   "navOrder": "Pesan",

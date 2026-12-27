@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/shell/PageHeader';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { M3Pressable } from '@/components/m3';
@@ -214,14 +215,9 @@ export default function MemberPage() {
   }
 
   return (
-    <div className="max-w-[840px] mx-auto page-padding pt-space8 page-bottom space-y-space6">
-      <header className="space-y-space2">
-        <h1 className="text-headlineMedium-emphasized font-display">Pesanan dan status cetak</h1>
-        <p className="text-bodyLarge text-[var(--md-sys-color-on-surface-variant)]">
-          Masuk dengan akun anggota ARSC terverifikasi untuk melihat riwayat pesanan.
-        </p>
-      </header>
-
+    <>
+      <PageHeader title="Pesanan dan status cetak" lead="Masuk dengan akun anggota ARSC terverifikasi untuk melihat riwayat pesanan." />
+    <div className="page-frame page-bottom space-y-space6 pt-10 md:pt-14">
       {!client && (
         <div role="status" className="p-space4 rounded-2xl bg-[var(--md-sys-color-surface-container)] text-bodyMedium">
           Layanan akun tidak tersedia pada mode ini.
@@ -231,7 +227,7 @@ export default function MemberPage() {
       {client && !userEmail && (
         <form
           onSubmit={signIn}
-          className="p-space6 rounded-lPlus bg-[var(--md-sys-color-surface-container-low)] shadow-elevation-1 space-y-space4"
+          className="max-w-xl p-space6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] shadow-elevation-1 space-y-space4"
         >
           <label className="block text-labelLarge">
             Email anggota
@@ -405,5 +401,6 @@ export default function MemberPage() {
         </section>
       )}
     </div>
+    </>
   );
 }

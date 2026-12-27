@@ -13,6 +13,7 @@ import {
   ArrowClockwiseDuotone,
 } from '@/components/icons';
 import { ORDER_PAPER_OPTIONS } from '@/lib/order-paper';
+import { PageHeader } from '@/components/shell/PageHeader';
 import { COPY_PAGES, COPY_UI, COPY_LOADING, COPY_VALIDATION } from '@/lib/copy';
 import { m3Transition, m3Transitions } from '@/lib/motion';
 import { M3Pressable, getM3LayerVars, M3StateLayer, CountUp } from '@/components/m3';
@@ -414,15 +415,11 @@ export default function OrderPage() {
   const stepLabels = ['Berkas', 'Pembayaran', 'Kirim'] as const;
 
   return (
-    <div className="max-w-[960px] mx-auto page-padding pt-6 md:pt-10 page-bottom">
+    <>
+    <PageHeader title={COPY_PAGES.order.text001} lead={COPY_PAGES.order.text002} />
+    <div className="page-frame page-bottom pt-8 md:pt-12">
       <div className="mb-space6">
-        <h1 className="text-headlineMedium-emphasized md:text-headlineLarge-emphasized font-display text-[var(--md-sys-color-on-surface)]">
-          {COPY_PAGES.order.text001}
-        </h1>
-        <p className="text-bodyLarge text-[var(--md-sys-color-on-surface-variant)] mt-space2">
-          {COPY_PAGES.order.text002}
-        </p>
-        <div className="mt-space3 p-space4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap items-center justify-between gap-space2">
+        <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap items-center justify-between gap-space2">
           <p>{memberEmail ? `Masuk sebagai anggota ARSC (${memberEmail}). Pesananmu langsung masuk antrean cetak, dan tagihannya tetap dicatat.` : nonMemberEmail ? `Akun ${nonMemberEmail} belum terdaftar sebagai anggota di ARSC Printing. Untuk sementara, unggah bukti bayar dan tunggu pemeriksaan petugas seperti pengguna umum. Hubungi petugas untuk mendaftarkan akunmu.` : <>Belum masuk sebagai anggota ARSC? <Link href="/member" className="font-semibold underline">Masuk untuk cetak langsung dan melihat riwayat</Link>.</>}</p>
         </div>
 
@@ -467,7 +464,7 @@ export default function OrderPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 lg:grid-cols-[592px_344px] gap-space6 items-start"
+        className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-space6 items-start"
       >
         {/* Active Step Elevated Card */}
         <div className="p-space5 md:p-space6 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] min-w-0">
@@ -843,7 +840,7 @@ export default function OrderPage() {
           <div className="space-y-space2 text-bodyMedium">
             <div className="flex justify-between">
               <span className="text-[var(--md-sys-color-on-surface-variant)]">Halaman PDF</span>
-              <span className="font-code">{pageCount !== null ? `${pageCount} hal` : '—'}</span>
+              <span className="font-code">{pageCount !== null ? `${pageCount} hal` : '-'}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--md-sys-color-on-surface-variant)]">Salinan</span>
@@ -863,7 +860,7 @@ export default function OrderPage() {
                     formatter={(n) => `Rp ${Math.round(n).toLocaleString('id-ID')}`}
                   />
                 ) : (
-                  '—'
+                  '-'
                 )}
               </span>
             </div>
@@ -874,5 +871,6 @@ export default function OrderPage() {
         </aside>
       </form>
     </div>
+    </>
   );
 }

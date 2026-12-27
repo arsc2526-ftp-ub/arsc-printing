@@ -47,30 +47,28 @@ export function TopAppBar() {
 
   return (
     <header
-      className={`sticky top-0 z-30 w-full transition-[height,background-color,box-shadow] duration-150 ${
+      className={`sticky top-0 z-30 w-full transition-[height,background-color] duration-300 ${
         isAdminRoute
           ? 'h-16 bg-[var(--md-sys-color-surface-container)] border-b border-[var(--md-sys-color-outline-variant)]/40'
-          : scrolled
-            ? 'h-16 bg-[var(--md-sys-color-surface-container)] shadow-elevation-2'
-            : 'h-16 md:h-20 bg-[var(--md-sys-color-surface)] border-b border-[var(--md-sys-color-outline-variant)]/25'
+          : `border-b border-[var(--md-sys-color-outline-variant)] ${
+              scrolled ? 'h-16 bg-[color-mix(in_srgb,var(--md-sys-color-surface)_90%,transparent)] backdrop-blur-xl' : 'h-20 bg-[var(--md-sys-color-surface)]'
+            }`
       }`}
     >
       <div
         className={`${
-          isAdminRoute ? 'w-full px-4 md:px-6' : 'max-w-[1200px] mx-auto px-4 md:px-8'
-        } h-full flex items-center justify-between gap-space4`}
+          isAdminRoute ? 'w-full px-4 md:px-6' : 'page-frame'
+        } h-full flex items-center gap-space4`}
       >
         <Link
           href="/"
           className="flex items-center gap-space3 min-h-[48px] text-[var(--md-sys-color-on-surface)]"
         >
-          <span className="flex h-9 w-14 shrink-0 items-center dark:rounded-s dark:bg-white/95 dark:px-1">
-            <Image src="/logo-arsc.png" alt="" width={56} height={30} className="h-auto w-full" priority />
-          </span>
+          <Image src="/logo-arsc.png" alt="" width={148} height={84} className="h-10 w-auto shrink-0 md:h-11" priority />
           <span className="font-display text-titleMedium-emphasized whitespace-nowrap tracking-tight">{COPY_UI.brandName}</span>
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-space6">
+        <nav aria-label="Navigasi utama" className="ml-auto hidden md:flex items-center gap-1">
           {navLinks.map((item) => {
             const active = pathname === item.href;
             return (
@@ -78,19 +76,23 @@ export function TopAppBar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`min-h-[48px] flex items-center text-labelLarge border-b-2 transition-colors ${
-                  active
-                    ? 'text-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] font-bold'
-                    : 'text-[var(--md-sys-color-on-surface-variant)] border-transparent hover:text-[var(--md-sys-color-on-surface)]'
+                className={`group relative inline-flex min-h-11 items-center whitespace-nowrap px-3 text-sm transition-colors hover:text-[var(--md-sys-color-primary)] ${
+                  active ? 'font-semibold text-[var(--md-sys-color-primary)]' : 'font-medium text-[var(--md-sys-color-on-surface)]/80'
                 }`}
               >
                 {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-3 bottom-1.5 origin-left bg-[var(--md-sys-color-primary)] ${
+                    active ? 'h-px' : 'h-0.5 scale-x-0 transition-transform duration-200 ease-out group-hover:scale-x-100'
+                  }`}
+                />
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-space1">
+        <div className="ml-auto flex items-center gap-space1 md:ml-0">
           <M3Pressable
             type="button"
             pair="surface"

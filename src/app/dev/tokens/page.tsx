@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { TokensClient } from './TokensClient';
 
 export const metadata = {
-  title: 'M3 Design Tokens & Component State Contract — Development Fixture',
+  title: 'M3 Design Tokens & Component State Contract: Development Fixture',
   robots: {
     index: false,
     follow: false,

@@ -172,7 +172,7 @@ export default function OrderSuccessClient({
 
   const wrapperClass = embedded
     ? 'space-y-space6'
-    : 'max-w-[720px] mx-auto px-4 md:px-0 pt-6 md:pt-12 pb-12 space-y-space6';
+    : 'page-frame py-10 md:py-14 space-y-space6 [&>*]:max-w-3xl';
 
   if (!initialOrderId) {
     return (
@@ -340,7 +340,7 @@ export default function OrderSuccessClient({
             Tagihan akhir
           </span>
           <div className="text-amount-emphasized font-code text-[var(--md-sys-color-primary)] mt-space2">
-            {amountDue !== null ? `Rp ${amountDue.toLocaleString('id-ID')}` : '—'}
+            {amountDue !== null ? `Rp ${amountDue.toLocaleString('id-ID')}` : '-'}
           </div>
           <span className="text-bodySmall text-[var(--md-sys-color-on-surface-variant)] mt-space2">
             {statusInfo.label}

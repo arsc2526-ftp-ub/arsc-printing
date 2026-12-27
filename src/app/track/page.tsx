@@ -5,6 +5,7 @@ import OrderSuccessClient from '@/components/OrderSuccessClient';
 import { MagnifyingGlassDuotone, WarningCircleDuotone } from '@/components/icons';
 import { COPY_PAGES, COPY_UI } from '@/lib/copy';
 import { M3Pressable } from '@/components/m3';
+import { PageHeader } from '@/components/shell/PageHeader';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
@@ -25,27 +26,16 @@ export default function TrackPage() {
   }, []);
 
   return (
-    <div className="max-w-[720px] mx-auto px-4 md:px-0 pt-6 md:pt-12 pb-12 space-y-space6">
-      <div>
-        <h1 className="text-headlineMedium-emphasized md:text-headlineLarge-emphasized font-display text-[var(--md-sys-color-on-surface)]">
-          {COPY_PAGES.track.text001}
-        </h1>
-        <p className="text-bodyLarge text-[var(--md-sys-color-on-surface-variant)] mt-space2">
-          {COPY_PAGES.track.text002}
-        </p>
-      </div>
-
-      <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap justify-between items-center gap-space3">
-        <p>{memberSignedIn ? 'Kamu masuk sebagai anggota ARSC. Pesananmu langsung masuk antrean cetak, dan tagihannya tetap dicatat.' : 'Anggota ARSC dapat masuk untuk melihat semua pesanannya.'}</p>
-        {!memberSignedIn && <Link href="/member" className="font-semibold underline">Masuk sebagai anggota</Link>}
-      </div>
-
+    <>
+      <PageHeader title={COPY_PAGES.track.text001} lead={COPY_PAGES.track.text002} />
+      <div className="page-frame py-10 md:py-14">
+        <div className="grid items-start gap-space6 lg:grid-cols-[1.4fr_1fr]">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           setId(value.trim());
         }}
-        className="p-space5 md:p-space6 rounded-lPlus bg-[var(--md-sys-color-surface-container-low)] shadow-elevation-1 space-y-space4"
+        className="p-space5 md:p-space6 rounded-2xl border border-[var(--md-sys-color-outline-variant)] lg:row-span-3 bg-[var(--md-sys-color-surface-container-low)] shadow-elevation-1 space-y-space4"
       >
         <div>
           <label htmlFor="tracking-id" className="block text-labelLarge-emphasized text-[var(--md-sys-color-on-surface)] mb-space2">
@@ -73,13 +63,18 @@ export default function TrackPage() {
         </M3Pressable>
       </form>
 
+      <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-bodyMedium flex flex-wrap justify-between items-center gap-space3">
+        <p>{memberSignedIn ? 'Kamu masuk sebagai anggota ARSC. Pesananmu langsung masuk antrean cetak, dan tagihannya tetap dicatat.' : 'Anggota ARSC dapat masuk untuk melihat semua pesanannya.'}</p>
+        {!memberSignedIn && <Link href="/member" className="font-semibold underline">Masuk sebagai anggota</Link>}
+      </div>
+
       <div className="p-space4 rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex items-start gap-space3 text-bodyMedium">
         <WarningCircleDuotone className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
         <p>{COPY_PAGES.success.text010}</p>
       </div>
 
       {!id && (
-        <div className="p-space4 rounded-lPlus bg-[var(--md-sys-color-surface-container-low)] flex flex-wrap items-center gap-x-4 gap-y-2 text-bodySmall">
+        <div className="p-space4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] flex flex-wrap items-center gap-x-4 gap-y-2 text-bodySmall">
           <a
             href={COPY_UI.contactWhatsapp}
             target="_blank"
@@ -91,11 +86,13 @@ export default function TrackPage() {
         </div>
       )}
 
+        </div>
       {id && (
-        <div className="pt-space2">
+        <div className="mt-space8 max-w-3xl">
           <OrderSuccessClient initialOrderId={id} embedded />
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

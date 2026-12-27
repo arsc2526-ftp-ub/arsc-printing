@@ -1,4 +1,12 @@
 ﻿# Decision Log (Architecture Decision Records)
+### [DEC-036] Ukuran halaman mengikuti Home
+- **Tanggal**: 2026-12-27
+- **Status**: Diterima
+- **Konteks**: Lebar isi, tinggi bilah atas, dan ukuran judul Printing berbeda dari Home, sehingga pindah antarsitus terasa seperti pindah tempat.
+- **Keputusan**: Halaman memakai `PageHeader`, `page-frame` (1280 px, tepi 16 lalu 32 px), dan `page-title` (36 lalu 60 px). Ukuran di `docs/M3_SPEC.md` yang berbeda dari ini tidak berlaku lagi untuk halaman publik.
+- **Alternatif**: Paket komponen bersama untuk semua situs. Tidak dipilih karena tiap repo dirilis sendiri dan susunannya berbeda.
+- **Komponen**: `src/components/shell/PageHeader.tsx`, `src/app/globals.css`, `tailwind.config.ts`.
+
 ### [DEC-035] Bucket lama ditutup, isinya tidak dihapus
 - **Tanggal**: 2026-12-25
 - **Status**: Diterima, terpasang di `arsc` dan `arsc-test`

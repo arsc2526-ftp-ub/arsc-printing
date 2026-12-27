@@ -4,47 +4,41 @@ import { useOrders } from '@/contexts/OrderContext';
 import { ArrowClockwiseDuotone, ClockDuotone, CheckCircleDuotone } from '@/components/icons';
 import { COPY_PAGES, COPY_LOADING, COPY_TOASTS } from '@/lib/copy';
 import { M3Pressable } from '@/components/m3';
+import { PageHeader } from '@/components/shell/PageHeader';
 
 export default function QueuePage() {
   const { getQueueInfo, refreshOrders, loading, error } = useOrders();
   const queue = getQueueInfo();
 
   return (
-    <div className="max-w-[720px] mx-auto px-4 md:px-0 pt-6 md:pt-12 pb-12 space-y-space6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space4">
-        <div>
-          <h1 className="text-headlineMedium-emphasized md:text-headlineLarge-emphasized font-display text-[var(--md-sys-color-on-surface)]">
-            {COPY_PAGES.queue.text001}
-          </h1>
-          <p className="text-bodyMedium text-[var(--md-sys-color-on-surface-variant)] mt-space1">
-            {COPY_PAGES.queue.text007}
-          </p>
-        </div>
-
+    <>
+      <PageHeader title={COPY_PAGES.queue.text001} lead={COPY_PAGES.queue.text007}>
         <M3Pressable
           type="button"
           pair="secondaryContainer"
           disabled={loading}
           aria-busy={loading}
           onClick={() => void refreshOrders()}
-          className="min-h-[48px] px-5 rounded-m bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] text-labelLarge-emphasized flex items-center justify-center gap-space2 self-start sm:self-auto"
+          className="min-h-[48px] px-5 rounded-m bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] text-labelLarge-emphasized mt-6 inline-flex items-center justify-center gap-space2"
         >
           <ArrowClockwiseDuotone className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           <span>{loading ? COPY_LOADING.genericRefresh : 'Segarkan'}</span>
         </M3Pressable>
-      </div>
+      </PageHeader>
+
+      <div className="page-frame grid gap-space6 py-10 md:py-14 lg:grid-cols-[1.4fr_1fr]">
 
       {error && (
         <div
           role="alert"
-          className="p-space4 rounded-2xl bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] text-bodyMedium"
+          className="p-space4 rounded-2xl lg:col-span-2 bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] text-bodyMedium"
         >
           {error}
         </div>
       )}
 
       {/* Real queue count */}
-      <div className="p-space6 rounded-lPlus bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] flex items-center justify-between gap-space4">
+      <div className="p-space6 rounded-2xl bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)] flex items-center justify-between gap-space4">
         <div className="flex items-center gap-space3">
           <ClockDuotone className="w-6 h-6 text-[var(--md-sys-color-primary)] shrink-0" aria-hidden="true" />
           <span className="text-titleMedium-emphasized">{COPY_PAGES.queue.text002}</span>
@@ -60,6 +54,7 @@ export default function QueuePage() {
           {COPY_PAGES.home.text018}
         </p>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

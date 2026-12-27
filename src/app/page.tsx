@@ -15,16 +15,16 @@ export default function HomePage() {
   return (
     <>
       <section className="bg-atelier-grid border-b border-[var(--md-sys-color-outline-variant)]">
-        <div className="max-w-[1200px] mx-auto px-4 md:px-8 py-10 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="page-frame py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <div className="lg:col-span-7 min-w-0">
-          <h1 className="text-displaySmall-emphasized lg:text-displayLarge-emphasized font-display !tracking-[-0.03em] text-[var(--md-sys-color-on-surface)] max-w-[620px]">
+          <h1 className="page-title max-w-[680px]">
             {COPY_HOME.heroTitle.split('\n').map((line, i) => (
               <HeroLineReveal key={line} index={i} className="block">
                 {line}
               </HeroLineReveal>
             ))}
           </h1>
-          <p className="text-bodyLarge text-[var(--md-sys-color-on-surface-variant)] mt-space4 max-w-[520px]">
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
             {COPY_HOME.heroSubtitle}
           </p>
 
@@ -74,18 +74,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="max-w-[1200px] mx-auto px-4 md:px-8 pb-16">
+      <div className="page-frame pb-14 md:pb-20">
 
       {/* Queue strip */}
       <HomeQueueStrip />
 
       {/* Process section: 384/768 split on desktop, 3 stacked rows */}
-      <section className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+      <section className="mt-14 grid grid-cols-1 gap-6 md:mt-20 lg:grid-cols-12 lg:gap-12 items-start">
         <div className="lg:col-span-4 min-w-0">
-          <h2 className="text-headlineMedium-emphasized font-display text-[var(--md-sys-color-primary)]">
+          <h2 className="section-title">
             {COPY_PAGES.home.text011}
           </h2>
-          <p className="text-bodyMedium text-[var(--md-sys-color-on-surface-variant)] mt-space2">
+          <p className="mt-4 text-base leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
             {COPY_PAGES.home.text018}
           </p>
         </div>
